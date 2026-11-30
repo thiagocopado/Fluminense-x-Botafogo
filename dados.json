@@ -85,6 +85,16 @@
       "bota": 21
     },
     {
+      "id": "rio_sp",
+      "cat": "titulos",
+      "group": "titulos-est",
+      "label": "Torneio Rio-São Paulo",
+      "flu": 2,
+      "bota": 4,
+      "noteF": "1957, 1960",
+      "noteB": "1962, 1964*, 1966*, 1998"
+    },
+    {
       "id": "bicarioca",
       "cat": "titulos",
       "group": "titulos-est",
