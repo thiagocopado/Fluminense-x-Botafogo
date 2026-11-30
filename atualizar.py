@@ -43,8 +43,11 @@ def espn_get(league_slug, date_range):
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "Mozilla/5.0 (compatible; ClassicoVovoBot/1.0)",
-            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept": "application/json, text/plain, */*",
+            "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+            "Origin": "https://www.espn.com.br",
+            "Referer": "https://www.espn.com.br/",
         },
     )
     try:
