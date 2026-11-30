@@ -38,8 +38,8 @@ def identify_club(team_obj):
     return None
 
 
-def espn_get(league_slug, date_range):
-    url = f"{BASE_URL}/{league_slug}/scoreboard?dates={date_range}"
+def espn_get(league_slug, date_str):
+    url = f"{BASE_URL}/{league_slug}/scoreboard?dates={date_str}"
     req = urllib.request.Request(
         url,
         headers={
@@ -54,10 +54,10 @@ def espn_get(league_slug, date_range):
         with urllib.request.urlopen(req, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
-        print(f"Aviso HTTP {e.code} em {league_slug} ({date_range})")
+        print(f"Aviso HTTP {e.code} em {league_slug} ({date_str})")
         return {}
     except Exception as e:
-        print(f"Aviso de rede em {league_slug} ({date_range}): {e}")
+        print(f"Aviso de rede em {league_slug} ({date_str}): {e}")
         return {}
 
 
@@ -205,15 +205,14 @@ def process_classico(dados, match):
         update_classico_bucket(rec["engenhao"], gf, gb)
 
 
-def build_date_windows(start_dt, end_dt):
-    windows = []
+def build_dates(start_dt, end_dt):
+    dates = []
     cur = start_dt.date()
-    end_d = end_dt.date() + timedelta(days=1)
+    end_d = end_dt.date()
     while cur <= end_d:
-        nxt = min(cur + timedelta(days=25), end_d)
-        windows.append(f"{cur.strftime('%Y%m%d')}-{nxt.strftime('%Y%m%d')}")
-        cur = nxt + timedelta(days=1)
-    return windows
+        dates.append(cur.strftime("%Y%m%d"))
+        cur += timedelta(days=1)
+    return dates
 
 
 def main():
@@ -225,15 +224,15 @@ def main():
     processed = set(str(x) for x in dados.get("ids_processados", []))
 
     now_utc = datetime.now(timezone.utc)
-    windows = build_date_windows(last_dt, now_utc)
-    print(f"Corte atual: {last_iso} | Janelas consultadas: {windows}")
+    dates = build_dates(last_dt, now_utc)
+    print(f"Corte atual: {last_iso} | Dias consultados: {dates}")
 
     found_matches = {}
 
     for league_slug, comp_type in LEAGUES:
         total_events = 0
-        for win in windows:
-            res = espn_get(league_slug, win)
+        for d_str in dates:
+            res = espn_get(league_slug, d_str)
             events = res.get("events", [])
             total_events += len(events)
 
