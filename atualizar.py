@@ -119,7 +119,6 @@ def process_team_fixture(dados, fixture, club_key, team_id):
     home_id = fixture["teams"]["home"]["id"]
     away_id = fixture["teams"]["away"]["id"]
 
-    # Gols no tempo regulamentar + prorrogação (sem disputa de pênaltis)
     goals_home = fixture["goals"]["home"]
     goals_away = fixture["goals"]["away"]
     if goals_home is None or goals_away is None:
@@ -132,7 +131,6 @@ def process_team_fixture(dados, fixture, club_key, team_id):
     drew = gf == gc
     lost = gf < gc
 
-    # 1. Brasileirão Série A
     if league_id == LEAGUE_BRASILEIRAO:
         pc = dados["pontos_corridos"][club_key]
         pts_add = 3 if won else (1 if drew else 0)
@@ -148,7 +146,6 @@ def process_team_fixture(dados, fixture, club_key, team_id):
         if m_71:
             m_71[club_key] += pts_add
 
-    # 2. Libertadores
     elif league_id == LEAGUE_LIBERTADORES:
         for mid, inc in [
             ("lib_jog", 1),
@@ -160,7 +157,6 @@ def process_team_fixture(dados, fixture, club_key, team_id):
             if m and inc:
                 m[club_key] += inc
 
-    # 3. Copa do Brasil
     elif league_id == LEAGUE_COPA_BRASIL:
         for mid, inc in [
             ("cdb_jog", 1),
@@ -210,12 +206,17 @@ def main():
 
     now_utc = datetime.now(timezone.utc)
     seasons = sorted({last_dt.year, now_utc.year})
+    print(f"Corte atual: {last_iso} | Consultando temporadas: {seasons}")
 
     all_fixtures = {}
     for team_id in (TEAM_FLU, TEAM_BOTA):
         for season in seasons:
             res = api_get("fixtures", {"team": team_id, "season": season})
-            for fx in res.get("response", []):
+            errors = res.get("errors")
+            items = res.get("response", [])
+            print(f"API team={team_id} season={season} -> {len(items)} jogos | errors={errors}")
+
+            for fx in items:
                 fx_id = fx["fixture"]["id"]
                 status = fx["fixture"]["status"]["short"]
                 fx_dt = parse_iso(fx["fixture"]["date"])
