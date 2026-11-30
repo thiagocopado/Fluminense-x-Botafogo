@@ -1,39 +1,61 @@
 import json
-import os
-import sys
-from datetime import datetime, timezone
+import unicodedata
+from datetime import datetime, timedelta, timezone
 import urllib.request
-import urllib.parse
+import urllib.error
 
-API_KEY = os.environ.get("FOOTBALL_API_KEY", "").strip()
-if not API_KEY:
-    print("ERRO: Variável FOOTBALL_API_KEY não configurada nos Secrets do GitHub.")
-    sys.exit(1)
-
-BASE_URL = "https://v3.football.api-sports.io"
-TEAM_FLU = 124
-TEAM_BOTA = 120
-
-LEAGUE_BRASILEIRAO = 71
-LEAGUE_COPA_BRASIL = 73
-LEAGUE_LIBERTADORES = 13
-LEAGUE_CARIOCA_IDS = {624, 629}
-
-FINISHED_STATUSES = {"FT", "AET", "PEN"}
+BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 DATA_FILE = "dados.json"
 
+LEAGUES = [
+    ("bra.1", "brasileirao"),
+    ("conmebol.libertadores", "libertadores"),
+    ("bra.copa_do_brasil", "copa_do_brasil"),
+    ("bra.camp.carioca", "carioca"),
+]
 
-def api_get(endpoint, params):
-    url = f"{BASE_URL}/{endpoint}?{urllib.parse.urlencode(params)}"
+BRT = timezone(timedelta(hours=-3))
+
+
+def norm(text):
+    if not text:
+        return ""
+    return "".join(
+        c for c in unicodedata.normalize("NFD", text.lower())
+        if unicodedata.category(c) != "Mn"
+    )
+
+
+def identify_club(team_obj):
+    name = norm(team_obj.get("displayName") or team_obj.get("name") or "")
+    short = norm(team_obj.get("shortDisplayName") or "")
+    full = f"{name} {short}"
+
+    if "fluminense" in full and not any(x in full for x in ("-pi", " pi", "feira")):
+        return "flu"
+    if "botafogo" in full and not any(x in full for x in ("-sp", " sp", "-pb", " pb", "ribeir", "paraib")):
+        return "bota"
+    return None
+
+
+def espn_get(league_slug, date_range):
+    url = f"{BASE_URL}/{league_slug}/scoreboard?dates={date_range}"
     req = urllib.request.Request(
         url,
         headers={
-            "x-apisports-key": API_KEY,
+            "User-Agent": "Mozilla/5.0 (compatible; ClassicoVovoBot/1.0)",
             "Accept": "application/json",
         },
     )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        print(f"Aviso HTTP {e.code} em {league_slug} ({date_range})")
+        return {}
+    except Exception as e:
+        print(f"Aviso de rede em {league_slug} ({date_range}): {e}")
+        return {}
 
 
 def get_metric(dados, metric_id):
@@ -114,24 +136,17 @@ def update_classico_bucket(bucket, gf, gb):
         bucket["emp"] += 1
 
 
-def process_team_fixture(dados, fixture, club_key, team_id):
-    league_id = fixture["league"]["id"]
-    home_id = fixture["teams"]["home"]["id"]
-    away_id = fixture["teams"]["away"]["id"]
-
-    goals_home = fixture["goals"]["home"]
-    goals_away = fixture["goals"]["away"]
-    if goals_home is None or goals_away is None:
-        return
-
-    is_home = home_id == team_id
-    gf = goals_home if is_home else goals_away
-    gc = goals_away if is_home else goals_home
+def process_team_match(dados, match, club_key):
+    is_home = match["home_club"] == club_key
+    gf = match["home_goals"] if is_home else match["away_goals"]
+    gc = match["away_goals"] if is_home else match["home_goals"]
     won = gf > gc
     drew = gf == gc
     lost = gf < gc
 
-    if league_id == LEAGUE_BRASILEIRAO:
+    comp = match["comp_type"]
+
+    if comp == "brasileirao":
         pc = dados["pontos_corridos"][club_key]
         pts_add = 3 if won else (1 if drew else 0)
         pc["j"] += 1
@@ -146,7 +161,7 @@ def process_team_fixture(dados, fixture, club_key, team_id):
         if m_71:
             m_71[club_key] += pts_add
 
-    elif league_id == LEAGUE_LIBERTADORES:
+    elif comp == "libertadores":
         for mid, inc in [
             ("lib_jog", 1),
             ("lib_vit", 1 if won else 0),
@@ -157,7 +172,7 @@ def process_team_fixture(dados, fixture, club_key, team_id):
             if m and inc:
                 m[club_key] += inc
 
-    elif league_id == LEAGUE_COPA_BRASIL:
+    elif comp == "copa_do_brasil":
         for mid, inc in [
             ("cdb_jog", 1),
             ("cdb_vit", 1 if won else 0),
@@ -168,32 +183,34 @@ def process_team_fixture(dados, fixture, club_key, team_id):
                 m[club_key] += inc
 
 
-def process_classico(dados, fixture):
-    home_id = fixture["teams"]["home"]["id"]
-    goals_home = fixture["goals"]["home"]
-    goals_away = fixture["goals"]["away"]
-    if goals_home is None or goals_away is None:
-        return
-
-    gf = goals_home if home_id == TEAM_FLU else goals_away
-    gb = goals_away if home_id == TEAM_FLU else goals_home
+def process_classico(dados, match):
+    gf = match["home_goals"] if match["home_club"] == "flu" else match["away_goals"]
+    gb = match["away_goals"] if match["home_club"] == "flu" else match["home_goals"]
 
     rec = dados["classico_recortes"]
     update_classico_bucket(rec["geral"], gf, gb)
 
-    league_id = fixture["league"]["id"]
-    league_name = (fixture["league"].get("name") or "").lower()
-    venue_name = ((fixture["fixture"].get("venue") or {}).get("name") or "").lower()
-
-    if league_id == LEAGUE_BRASILEIRAO:
+    if match["comp_type"] == "brasileirao":
         update_classico_bucket(rec["brasileirao"], gf, gb)
-    elif league_id in LEAGUE_CARIOCA_IDS or "carioca" in league_name:
+    elif match["comp_type"] == "carioca":
         update_classico_bucket(rec["carioca"], gf, gb)
 
-    if "maracan" in venue_name:
+    venue = norm(match["venue"])
+    if "maracan" in venue:
         update_classico_bucket(rec["maracana"], gf, gb)
-    elif "nilton santos" in venue_name or "engenh" in venue_name:
+    elif "nilton santos" in venue or "engenh" in venue:
         update_classico_bucket(rec["engenhao"], gf, gb)
+
+
+def build_date_windows(start_dt, end_dt):
+    windows = []
+    cur = start_dt.date()
+    end_d = end_dt.date() + timedelta(days=1)
+    while cur <= end_d:
+        nxt = min(cur + timedelta(days=25), end_d)
+        windows.append(f"{cur.strftime('%Y%m%d')}-{nxt.strftime('%Y%m%d')}")
+        cur = nxt + timedelta(days=1)
+    return windows
 
 
 def main():
@@ -202,56 +219,97 @@ def main():
 
     last_iso = dados.get("ultimo_jogo_processado_iso", "2026-11-26T12:00:00-03:00")
     last_dt = parse_iso(last_iso)
-    processed = set(dados.get("ids_processados", []))
+    processed = set(str(x) for x in dados.get("ids_processados", []))
 
     now_utc = datetime.now(timezone.utc)
-    seasons = sorted({last_dt.year, now_utc.year})
-    print(f"Corte atual: {last_iso} | Consultando temporadas: {seasons}")
+    windows = build_date_windows(last_dt, now_utc)
+    print(f"Corte atual: {last_iso} | Janelas consultadas: {windows}")
 
-    all_fixtures = {}
-    for team_id in (TEAM_FLU, TEAM_BOTA):
-        for season in seasons:
-            res = api_get("fixtures", {"team": team_id, "season": season})
-            errors = res.get("errors")
-            items = res.get("response", [])
-            print(f"API team={team_id} season={season} -> {len(items)} jogos | errors={errors}")
+    found_matches = {}
 
-            for fx in items:
-                fx_id = fx["fixture"]["id"]
-                status = fx["fixture"]["status"]["short"]
-                fx_dt = parse_iso(fx["fixture"]["date"])
-                if status in FINISHED_STATUSES and fx_dt > last_dt and fx_id not in processed:
-                    all_fixtures[fx_id] = fx
+    for league_slug, comp_type in LEAGUES:
+        total_events = 0
+        for win in windows:
+            res = espn_get(league_slug, win)
+            events = res.get("events", [])
+            total_events += len(events)
 
-    if not all_fixtures:
+            for ev in events:
+                ev_id = f"espn_{ev.get('id')}"
+                if ev_id in processed:
+                    continue
+
+                comps = ev.get("competitions") or []
+                if not comps:
+                    continue
+                comp = comps[0]
+
+                status_type = (comp.get("status") or {}).get("type") or {}
+                if not status_type.get("completed"):
+                    continue
+
+                ev_date_str = ev.get("date")
+                if not ev_date_str:
+                    continue
+                ev_dt = parse_iso(ev_date_str)
+                if ev_dt <= last_dt:
+                    continue
+
+                competitors = comp.get("competitors") or []
+                home = next((c for c in competitors if c.get("homeAway") == "home"), None)
+                away = next((c for c in competitors if c.get("homeAway") == "away"), None)
+                if not home or not away:
+                    continue
+
+                home_club = identify_club(home.get("team") or {})
+                away_club = identify_club(away.get("team") or {})
+                if not home_club and not away_club:
+                    continue
+
+                try:
+                    home_goals = int(home.get("score"))
+                    away_goals = int(away.get("score"))
+                except (TypeError, ValueError):
+                    continue
+
+                found_matches[ev_id] = {
+                    "id": ev_id,
+                    "dt": ev_dt,
+                    "comp_type": comp_type,
+                    "league_name": league_slug,
+                    "home_name": (home.get("team") or {}).get("displayName", ""),
+                    "away_name": (away.get("team") or {}).get("displayName", ""),
+                    "home_club": home_club,
+                    "away_club": away_club,
+                    "home_goals": home_goals,
+                    "away_goals": away_goals,
+                    "venue": (comp.get("venue") or {}).get("fullName", ""),
+                }
+
+        print(f"ESPN {league_slug}: {total_events} evento(s) no período")
+
+    if not found_matches:
         print("Nenhum jogo novo finalizado desde a última atualização.")
         return
 
-    sorted_fixtures = sorted(
-        all_fixtures.values(), key=lambda x: parse_iso(x["fixture"]["date"])
-    )
-
+    sorted_matches = sorted(found_matches.values(), key=lambda x: x["dt"])
     max_dt = last_dt
-    for fx in sorted_fixtures:
-        fx_id = fx["fixture"]["id"]
-        fx_dt = parse_iso(fx["fixture"]["date"])
-        home_id = fx["teams"]["home"]["id"]
-        away_id = fx["teams"]["away"]["id"]
 
-        teams_in_match = {home_id, away_id}
-        if TEAM_FLU in teams_in_match:
-            process_team_fixture(dados, fx, "flu", TEAM_FLU)
-        if TEAM_BOTA in teams_in_match:
-            process_team_fixture(dados, fx, "bota", TEAM_BOTA)
-        if TEAM_FLU in teams_in_match and TEAM_BOTA in teams_in_match:
-            process_classico(dados, fx)
+    for m in sorted_matches:
+        if m["home_club"] == "flu" or m["away_club"] == "flu":
+            process_team_match(dados, m, "flu")
+        if m["home_club"] == "bota" or m["away_club"] == "bota":
+            process_team_match(dados, m, "bota")
+        if {m["home_club"], m["away_club"]} == {"flu", "bota"}:
+            process_classico(dados, m)
 
-        processed.add(fx_id)
-        if fx_dt > max_dt:
-            max_dt = fx_dt
+        processed.add(m["id"])
+        if m["dt"] > max_dt:
+            max_dt = m["dt"]
+
         print(
-            f'Processado [{fx_id}] {fx["league"]["name"]}: '
-            f'{fx["teams"]["home"]["name"]} {fx["goals"]["home"]} x {fx["goals"]["away"]} {fx["teams"]["away"]["name"]}'
+            f'Processado [{m["id"]}] ({m["comp_type"]}): '
+            f'{m["home_name"]} {m["home_goals"]} x {m["away_goals"]} {m["away_name"]}'
         )
 
     sync_pontos_corridos_cards(dados)
@@ -259,13 +317,13 @@ def main():
     sync_classico_cards(dados)
 
     dados["ids_processados"] = sorted(processed)
-    dados["ultimo_jogo_processado_iso"] = max_dt.isoformat()
-    dados["ultima_atualizacao"] = datetime.now().strftime("%d/%m/%Y")
+    dados["ultimo_jogo_processado_iso"] = max_dt.astimezone(BRT).isoformat()
+    dados["ultima_atualizacao"] = datetime.now(BRT).strftime("%d/%m/%Y")
 
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(dados, f, ensure_ascii=False, indent=2)
 
-    print(f"Atualização concluída! {len(sorted_fixtures)} jogo(s) somado(s).")
+    print(f"Atualização concluída! {len(sorted_matches)} jogo(s) somado(s).")
 
 
 if __name__ == "__main__":
