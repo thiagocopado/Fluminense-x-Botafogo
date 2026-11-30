@@ -219,6 +219,25 @@
     .chart-box { width: 100%; overflow-x: auto; }
     .chart-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
     .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .chart-col { cursor: pointer; }
+    .chart-col .col-bg { fill: transparent; transition: fill 0.15s ease; }
+    .chart-col:hover .col-bg { fill: rgba(255,255,255,0.04); }
+    .chart-col.selected .col-bg { fill: rgba(255,255,255,0.08); }
+    .chart-detail {
+      margin-top: 10px;
+      background: rgba(11, 14, 20, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chart-detail-vals { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .chart-detail-hint { font-size: 0.74rem; color: var(--muted); }
 
     .search-input {
       width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
@@ -464,9 +483,10 @@
         </div>
         <div class="card">
           <h2>Evolução no Ranking CONMEBOL (2022–2026) <span class="sub-tag">Menor posição = melhor</span></h2>
-          <p class="card-desc">Quanto mais alto no gráfico, melhor a colocação do clube no ranking da CONMEBOL.</p>
+          <p class="card-desc">Quanto mais alto no gráfico, melhor a colocação do clube. Toque em qualquer ano para ver os detalhes.</p>
           <div class="chart-legend"><span><i class="dot flu"></i> Fluminense</span><span><i class="dot bota"></i> Botafogo</span></div>
           <div class="chart-box" id="chartConmebol"></div>
+          <div class="chart-detail" id="conmebolDetail"></div>
           <div id="sec-rankings-cbf" style="margin-top:14px;"></div>
         </div>
       </div>
@@ -490,14 +510,15 @@
 
     <section id="tab-publico" class="panel">
       <div class="card">
-        <h2>Média de Público Anual <span class="sub-tag">Gráfico comparativo</span></h2>
-        <p class="card-desc">Compare a média de público em todas as competições (2015–2024) ou no Brasileirão (12 temporadas).</p>
+        <h2>Média de Público Anual <span class="sub-tag">Gráfico interativo</span></h2>
+        <p class="card-desc">Toque em qualquer barra ou ano para ver a média exata de cada clube e a diferença.</p>
         <div class="pill-group" id="pubChartToggle">
           <button class="pill active" data-pub="geral">Geral (2015–2024)</button>
           <button class="pill" data-pub="br">Brasileirão (12 temporadas • 2012–2025)</button>
         </div>
         <div class="chart-legend"><span><i class="dot flu"></i> Fluminense</span><span><i class="dot bota"></i> Botafogo</span></div>
         <div class="chart-box" id="chartPublico"></div>
+        <div class="chart-detail" id="publicoDetail"></div>
       </div>
 
       <div class="grid-2">
@@ -543,7 +564,7 @@
     </section>
 
     <footer>
-      <span>Fontes: Base histórica compilada + API-Football (atualização automática via GitHub Actions).</span>
+      <span>Fontes: Base histórica compilada + ESPN API (atualização automática via GitHub Actions).</span>
       <span id="footerUpdated">Última atualização: — • Último corte: —</span>
     </footer>
   </div>
@@ -812,24 +833,88 @@
       `;
     }
 
+    function updateConmebolDetail(idx) {
+      const box = document.getElementById("conmebolDetail");
+      if (!box || !CONMEBOL_SERIES.labels || !CONMEBOL_SERIES.labels.length) return;
+      const lbl = CONMEBOL_SERIES.labels[idx];
+      const f = CONMEBOL_SERIES.flu[idx];
+      const b = CONMEBOL_SERIES.bota[idx];
+      const diff = Math.abs(f - b);
+      let advHtml = `<span style="color:var(--muted)">Empate</span>`;
+      if (f < b) advHtml = `<span class="diff-flu">Flu +${diff} pos. à frente</span>`;
+      else if (b < f) advHtml = `<span class="diff-bota">Bota +${diff} pos. à frente</span>`;
+
+      box.innerHTML = `
+        <div class="chart-detail-vals">
+          <strong>${lbl}</strong>
+          <span>Fluminense: <strong class="flu-color">${f}º</strong></span>
+          <span>Botafogo: <strong class="bota-color">${b}º</strong></span>
+          ${advHtml}
+        </div>
+        <span class="chart-detail-hint">Toque em outro ano</span>
+      `;
+    }
+
     function renderConmebolChart() {
       const W = 520, H = 210, padL = 36, padR = 20, padT = 20, padB = 30, maxPos = 65;
-      const xStep = (W - padL - padR) / Math.max(CONMEBOL_SERIES.labels.length - 1, 1);
+      const n = CONMEBOL_SERIES.labels.length;
+      const xStep = (W - padL - padR) / Math.max(n - 1, 1);
+      const colW = Math.min(xStep * 0.72, 76);
       const yOf = v => padT + ((v - 1) / (maxPos - 1)) * (H - padT - padB);
       const ptsF = CONMEBOL_SERIES.flu.map((v, i) => `${padL + i * xStep},${yOf(v)}`).join(" ");
       const ptsB = CONMEBOL_SERIES.bota.map((v, i) => `${padL + i * xStep},${yOf(v)}`).join(" ");
-      let grid = "", dots = "";
+      let grid = "", cols = "";
       [1, 15, 30, 45, 60].forEach(v => {
         const y = yOf(v);
         grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#252f42" stroke-dasharray="3 3"/><text x="6" y="${y+4}" fill="#93a1b8" font-size="11">${v}º</text>`;
       });
+      const defaultIdx = n - 1;
       CONMEBOL_SERIES.labels.forEach((lbl, i) => {
         const x = padL + i * xStep, yf = yOf(CONMEBOL_SERIES.flu[i]), yb = yOf(CONMEBOL_SERIES.bota[i]);
-        dots += `<text x="${x}" y="${H-8}" text-anchor="middle" fill="#93a1b8" font-size="11">${lbl}</text>`;
-        dots += `<circle cx="${x}" cy="${yf}" r="4.5" fill="#ff5c77"/><text x="${x}" y="${yf-8}" text-anchor="middle" fill="#ff8fa3" font-size="11" font-weight="700">${CONMEBOL_SERIES.flu[i]}º</text>`;
-        dots += `<circle cx="${x}" cy="${yb}" r="4.5" fill="#f3d266"/><text x="${x}" y="${yb+15}" text-anchor="middle" fill="#f3d266" font-size="11" font-weight="700">${CONMEBOL_SERIES.bota[i]}º</text>`;
+        cols += `
+          <g class="chart-col ${i === defaultIdx ? 'selected' : ''}" data-idx="${i}">
+            <rect class="col-bg" x="${x - colW / 2}" y="${padT - 8}" width="${colW}" height="${H - padT + 4}" rx="8"/>
+            <text x="${x}" y="${H-8}" text-anchor="middle" fill="#93a1b8" font-size="11">${lbl}</text>
+            <circle cx="${x}" cy="${yf}" r="4.5" fill="#ff5c77"/>
+            <text x="${x}" y="${yf-8}" text-anchor="middle" fill="#ff8fa3" font-size="11" font-weight="700">${CONMEBOL_SERIES.flu[i]}º</text>
+            <circle cx="${x}" cy="${yb}" r="4.5" fill="#f3d266"/>
+            <text x="${x}" y="${yb+15}" text-anchor="middle" fill="#f3d266" font-size="11" font-weight="700">${CONMEBOL_SERIES.bota[i]}º</text>
+          </g>`;
       });
-      document.getElementById("chartConmebol").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:220px;">${grid}<polyline fill="none" stroke="#ff5c77" stroke-width="2.5" points="${ptsF}"/><polyline fill="none" stroke="#f3d266" stroke-width="2.5" points="${ptsB}"/>${dots}</svg>`;
+      const container = document.getElementById("chartConmebol");
+      container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:220px;">${grid}<polyline fill="none" stroke="#ff5c77" stroke-width="2.5" points="${ptsF}"/><polyline fill="none" stroke="#f3d266" stroke-width="2.5" points="${ptsB}"/>${cols}</svg>`;
+
+      updateConmebolDetail(defaultIdx);
+      container.querySelectorAll(".chart-col").forEach(col => {
+        col.addEventListener("click", () => {
+          container.querySelectorAll(".chart-col").forEach(c => c.classList.remove("selected"));
+          col.classList.add("selected");
+          updateConmebolDetail(+col.dataset.idx);
+        });
+      });
+    }
+
+    function updatePublicoDetail(mode, idx) {
+      const box = document.getElementById("publicoDetail");
+      const s = PUBLICO_SERIES[mode];
+      if (!box || !s || !s.labels || !s.labels.length) return;
+      const lbl = s.labels[idx];
+      const f = s.flu[idx];
+      const b = s.bota[idx];
+      const diff = Math.abs(f - b).toLocaleString("pt-BR");
+      let advHtml = `<span style="color:var(--muted)">Empate</span>`;
+      if (f > b) advHtml = `<span class="diff-flu">+${diff} Flu</span>`;
+      else if (b > f) advHtml = `<span class="diff-bota">+${diff} Bota</span>`;
+
+      box.innerHTML = `
+        <div class="chart-detail-vals">
+          <strong>${lbl}</strong>
+          <span>Fluminense: <strong class="flu-color">${f.toLocaleString("pt-BR")}</strong></span>
+          <span>Botafogo: <strong class="bota-color">${b.toLocaleString("pt-BR")}</strong></span>
+          ${advHtml}
+        </div>
+        <span class="chart-detail-hint">Toque em outra barra ou ano</span>
+      `;
     }
 
     function renderPublicoChart(mode) {
@@ -840,20 +925,36 @@
       const groupW = (W - padL - padR) / s.labels.length;
       const barW = Math.min(20, groupW * 0.34);
       const yOf = v => H - padB - (v / maxV) * (H - padT - padB);
-      let grid = "", bars = "";
+      let grid = "", cols = "";
       for (let i = 0; i <= 4; i++) {
         const v = Math.round((maxV / 4) * i), y = yOf(v);
         grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#252f42" stroke-dasharray="3 3"/><text x="${padL-6}" y="${y+4}" text-anchor="end" fill="#93a1b8" font-size="10">${Math.round(v/1000)}k</text>`;
       }
+      const defaultIdx = s.labels.length - 1;
       s.labels.forEach((lbl, i) => {
-        const cx = padL + i * groupW + groupW / 2;
+        const gx = padL + i * groupW;
+        const cx = gx + groupW / 2;
         const yf = yOf(s.flu[i]), hf = H - padB - yf;
         const yb = yOf(s.bota[i]), hb = H - padB - yb;
-        bars += `<rect x="${cx - barW - 2}" y="${yf}" width="${barW}" height="${hf}" rx="3" fill="#b8233d"><title>Flu (${lbl}): ${s.flu[i].toLocaleString("pt-BR")}</title></rect>`;
-        bars += `<rect x="${cx + 2}" y="${yb}" width="${barW}" height="${hb}" rx="3" fill="#d4af37"><title>Bota (${lbl}): ${s.bota[i].toLocaleString("pt-BR")}</title></rect>`;
-        bars += `<text x="${cx}" y="${H - 12}" text-anchor="middle" fill="#93a1b8" font-size="11">${lbl}</text>`;
+        cols += `
+          <g class="chart-col ${i === defaultIdx ? 'selected' : ''}" data-idx="${i}">
+            <rect class="col-bg" x="${gx + 2}" y="${padT - 8}" width="${groupW - 4}" height="${H - padT + 4}" rx="8"/>
+            <rect x="${cx - barW - 2}" y="${yf}" width="${barW}" height="${hf}" rx="3" fill="#b8233d"><title>Flu (${lbl}): ${s.flu[i].toLocaleString("pt-BR")}</title></rect>
+            <rect x="${cx + 2}" y="${yb}" width="${barW}" height="${hb}" rx="3" fill="#d4af37"><title>Bota (${lbl}): ${s.bota[i].toLocaleString("pt-BR")}</title></rect>
+            <text x="${cx}" y="${H - 12}" text-anchor="middle" fill="#93a1b8" font-size="11">${lbl}</text>
+          </g>`;
       });
-      document.getElementById("chartPublico").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:520px; max-height:260px;">${grid}${bars}</svg>`;
+      const container = document.getElementById("chartPublico");
+      container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:520px; max-height:260px;">${grid}${cols}</svg>`;
+
+      updatePublicoDetail(mode, defaultIdx);
+      container.querySelectorAll(".chart-col").forEach(col => {
+        col.addEventListener("click", () => {
+          container.querySelectorAll(".chart-col").forEach(c => c.classList.remove("selected"));
+          col.classList.add("selected");
+          updatePublicoDetail(mode, +col.dataset.idx);
+        });
+      });
     }
 
     function renderAllTable() {
