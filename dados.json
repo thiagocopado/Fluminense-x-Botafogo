@@ -1,25 +1,28 @@
 {
-  "ultima_atualizacao": "26/11/2026",
-  "ultimo_jogo_processado_iso": "2026-11-26T12:00:00-03:00",
-  "ids_processados": [],
+  "ultima_atualizacao": "29/11/2026",
+  "ultimo_jogo_processado_iso": "2026-11-28T21:00:00-03:00",
+  "ids_processados": [
+    "espn_401841336",
+    "espn_401841337"
+  ],
   "pontos_corridos": {
     "flu": {
-      "j": 930,
+      "j": 931,
       "v": 371,
       "e": 239,
-      "d": 320,
+      "d": 321,
       "pts": 1354,
       "gp": 1238,
-      "gc": 1152
+      "gc": 1153
     },
     "bota": {
-      "j": 808,
+      "j": 809,
       "v": 298,
       "e": 222,
-      "d": 288,
+      "d": 289,
       "pts": 1116,
-      "gp": 1040,
-      "gc": 1006
+      "gp": 1041,
+      "gc": 1008
     }
   },
   "metrics": [
@@ -284,8 +287,8 @@
       "label": "Pontos nos Pontos Corridos (2003–2026)",
       "flu": 1354,
       "bota": 1116,
-      "noteF": "930J • 371V • 239E • 320D (+2 STJD 03)",
-      "noteB": "808J • 298V • 222E • 288D"
+      "noteF": "931J • 371V • 239E • 321D (+2 STJD 03)",
+      "noteB": "809J • 298V • 222E • 289D"
     },
     {
       "id": "gp_pc",
@@ -293,9 +296,9 @@
       "group": "brasileirao",
       "label": "Gols Marcados nos Pontos Corridos (2003–2026)",
       "flu": 1238,
-      "bota": 1040,
-      "noteF": "GS: 1152 • SG: +86",
-      "noteB": "GS: 1006 • SG: +34"
+      "bota": 1041,
+      "noteF": "GS: 1153 • SG: +85",
+      "noteB": "GS: 1008 • SG: +33"
     },
     {
       "id": "pts_unif71",
