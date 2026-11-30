@@ -10,7 +10,7 @@ DATA_FILE = "dados.json"
 LEAGUES = [
     ("bra.1", "brasileirao"),
     ("conmebol.libertadores", "libertadores"),
-    ("bra.copa_do_brasil", "copa_do_brasil"),
+    ("bra.copa_do_brazil", "copa_do_brasil"),
     ("bra.camp.carioca", "carioca"),
 ]
 
