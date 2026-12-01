@@ -82,7 +82,9 @@
       "group": "titulos-est",
       "label": "Campeonato Carioca",
       "flu": 33,
-      "bota": 21
+      "bota": 21,
+      "yearsF": "1906, 1907, 1908, 1909, 1911, 1917, 1918, 1919, 1924, 1936, 1937, 1938, 1940, 1941, 1946, 1951, 1959, 1964, 1969, 1971, 1973, 1975, 1976, 1980, 1983, 1984, 1985, 1995, 2002, 2005, 2012, 2022, 2023",
+      "yearsB": "1907, 1910, 1912, 1930, 1932, 1933, 1934, 1935, 1948, 1957, 1961, 1962, 1967, 1968, 1989, 1990, 1997, 2006, 2010, 2013, 2018"
     },
     {
       "id": "rio_sp",
@@ -100,7 +102,9 @@
       "group": "titulos-est",
       "label": "Bi Cariocas Seguidos",
       "flu": 3,
-      "bota": 3
+      "bota": 3,
+      "noteF": "1940–41, 1975–76, 2022–23",
+      "noteB": "1961–62, 1967–68, 1989–90"
     },
     {
       "id": "tricarioca",
@@ -108,7 +112,9 @@
       "group": "titulos-est",
       "label": "Tri Cariocas Seguidos",
       "flu": 3,
-      "bota": 0
+      "bota": 0,
+      "noteF": "1917–19, 1936–38, 1983–85",
+      "noteB": "—"
     },
     {
       "id": "tetracarioca",
@@ -116,7 +122,9 @@
       "group": "titulos-est",
       "label": "Tetra Cariocas Seguidos",
       "flu": 1,
-      "bota": 1
+      "bota": 1,
+      "noteF": "1906–09",
+      "noteB": "1932–35"
     },
     {
       "id": "guanabara",
@@ -124,7 +132,9 @@
       "group": "titulos-est",
       "label": "Taça Guanabara (1965–2026)",
       "flu": 13,
-      "bota": 8
+      "bota": 8,
+      "yearsF": "1966, 1969, 1971, 1975, 1983, 1985, 1991, 1993, 2012, 2017, 2022, 2023, 2026",
+      "yearsB": "1967, 1968, 1997, 2006, 2009, 2010, 2013, 2015"
     },
     {
       "id": "tacario",
@@ -132,7 +142,9 @@
       "group": "titulos-est",
       "label": "Taça Rio (1982–2026)",
       "flu": 4,
-      "bota": 10
+      "bota": 10,
+      "yearsF": "1990, 2005, 2018, 2020",
+      "yearsB": "1989, 1997, 2007, 2008, 2010, 2012, 2013, 2023, 2024, 2026"
     },
     {
       "id": "tit_maraca",
@@ -150,7 +162,9 @@
       "group": "titulos-est",
       "label": "Títulos no Engenhão",
       "flu": 4,
-      "bota": 4
+      "bota": 4,
+      "noteF": "2 BR (10/12), 1 Est (12), 1 Taça GB (12)",
+      "noteB": "1 BR (24), 2 Série B (15/21), 1 Taça Rio"
     },
     {
       "id": "copinha",
@@ -332,8 +346,8 @@
       "id": "g4_br",
       "cat": "competicoes",
       "group": "brasileirao",
-      "label": "Campanhas no G4 do Brasileirão (25/11/26)",
-      "flu": 15,
+      "label": "Campanhas no G4 do Brasileirão (1971–2026)",
+      "flu": 14,
       "bota": 13
     },
     {
