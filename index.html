@@ -190,9 +190,37 @@
     .mini-bar .f { background: linear-gradient(90deg, var(--flu), var(--flu-2)); }
     .mini-bar .b { background: linear-gradient(90deg, #9ca3af, var(--bota-accent)); }
     .stat-note { font-size: 0.76rem; color: var(--muted); margin-top: 5px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
-    .diff-line { font-size: 0.74rem; color: var(--muted); margin-top: 5px; }
+    .diff-line { font-size: 0.74rem; color: var(--muted); margin-top: 5px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .diff-flu { color: #ff7b92; font-weight: 700; }
     .diff-bota { color: #f5d873; font-weight: 700; }
+
+    .years-toggle {
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .years-toggle:hover { color: var(--text); border-color: #4b5d80; background: rgba(255,255,255,0.09); }
+    .years-box {
+      display: none;
+      margin-top: 8px;
+      padding: 9px 11px;
+      background: rgba(11, 14, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.5;
+      animation: fadeIn 0.2s ease;
+    }
+    .years-box.open { display: grid; gap: 5px; }
+    .years-box strong.flu-lbl { color: #ff7b92; }
+    .years-box strong.bota-lbl { color: #f5d873; }
 
     .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .kpi-title { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
@@ -703,6 +731,13 @@
         const noteHtml = (m.noteF || m.noteB)
           ? `<div class="stat-note"><span>Flu: ${m.noteF || "—"}</span><span>Bota: ${m.noteB || "—"}</span></div>`
           : "";
+        const hasYears = Boolean(m.yearsF || m.yearsB);
+        const yearsBtn = hasYears
+          ? `<button type="button" class="years-toggle" aria-expanded="false">Ver anos ▾</button>`
+          : "";
+        const yearsBox = hasYears
+          ? `<div class="years-box"><div><strong class="flu-lbl">Fluminense:</strong> ${m.yearsF || "—"}</div><div><strong class="bota-lbl">Botafogo:</strong> ${m.yearsB || "—"}</div></div>`
+          : "";
         return `
           <div class="stat-row">
             <div class="stat-header">
@@ -712,7 +747,8 @@
             </div>
             <div class="mini-bar"><div class="f" style="width:${pf.toFixed(1)}%"></div><div class="b" style="width:${pb.toFixed(1)}%"></div></div>
             ${noteHtml}
-            <div class="diff-line"><span class="${adv.cls}">${adv.text}</span>${rule ? ` • <span>${rule}</span>` : ""}</div>
+            <div class="diff-line"><span><span class="${adv.cls}">${adv.text}</span>${rule ? ` • ${rule}` : ""}</span>${yearsBtn}</div>
+            ${yearsBox}
           </div>`;
       }).join("");
     }
@@ -903,251 +939,4 @@
       const b = s.bota[idx];
       const diff = Math.abs(f - b).toLocaleString("pt-BR");
       let advHtml = `<span style="color:var(--muted)">Empate</span>`;
-      if (f > b) advHtml = `<span class="diff-flu">+${diff} Flu</span>`;
-      else if (b > f) advHtml = `<span class="diff-bota">+${diff} Bota</span>`;
-
-      box.innerHTML = `
-        <div class="chart-detail-vals">
-          <strong>${lbl}</strong>
-          <span>Fluminense: <strong class="flu-color">${f.toLocaleString("pt-BR")}</strong></span>
-          <span>Botafogo: <strong class="bota-color">${b.toLocaleString("pt-BR")}</strong></span>
-          ${advHtml}
-        </div>
-        <span class="chart-detail-hint">Toque em outra barra ou ano</span>
-      `;
-    }
-
-    function renderPublicoChart(mode) {
-      const s = PUBLICO_SERIES[mode];
-      if (!s || !s.labels || !s.labels.length) return;
-      const W = 760, H = 250, padL = 50, padR = 16, padT = 20, padB = 34;
-      const maxV = Math.max(...s.flu, ...s.bota, 1) * 1.12;
-      const groupW = (W - padL - padR) / s.labels.length;
-      const barW = Math.min(20, groupW * 0.34);
-      const yOf = v => H - padB - (v / maxV) * (H - padT - padB);
-      let grid = "", cols = "";
-      for (let i = 0; i <= 4; i++) {
-        const v = Math.round((maxV / 4) * i), y = yOf(v);
-        grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#252f42" stroke-dasharray="3 3"/><text x="${padL-6}" y="${y+4}" text-anchor="end" fill="#93a1b8" font-size="10">${Math.round(v/1000)}k</text>`;
-      }
-      const defaultIdx = s.labels.length - 1;
-      s.labels.forEach((lbl, i) => {
-        const gx = padL + i * groupW;
-        const cx = gx + groupW / 2;
-        const yf = yOf(s.flu[i]), hf = H - padB - yf;
-        const yb = yOf(s.bota[i]), hb = H - padB - yb;
-        cols += `
-          <g class="chart-col ${i === defaultIdx ? 'selected' : ''}" data-idx="${i}">
-            <rect class="col-bg" x="${gx + 2}" y="${padT - 8}" width="${groupW - 4}" height="${H - padT + 4}" rx="8"/>
-            <rect x="${cx - barW - 2}" y="${yf}" width="${barW}" height="${hf}" rx="3" fill="#b8233d"><title>Flu (${lbl}): ${s.flu[i].toLocaleString("pt-BR")}</title></rect>
-            <rect x="${cx + 2}" y="${yb}" width="${barW}" height="${hb}" rx="3" fill="#d4af37"><title>Bota (${lbl}): ${s.bota[i].toLocaleString("pt-BR")}</title></rect>
-            <text x="${cx}" y="${H - 12}" text-anchor="middle" fill="#93a1b8" font-size="11">${lbl}</text>
-          </g>`;
-      });
-      const container = document.getElementById("chartPublico");
-      container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:520px; max-height:260px;">${grid}${cols}</svg>`;
-
-      updatePublicoDetail(mode, defaultIdx);
-      container.querySelectorAll(".chart-col").forEach(col => {
-        col.addEventListener("click", () => {
-          container.querySelectorAll(".chart-col").forEach(c => c.classList.remove("selected"));
-          col.classList.add("selected");
-          updatePublicoDetail(mode, +col.dataset.idx);
-        });
-      });
-    }
-
-    function renderAllTable() {
-      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const filtered = METRICS.filter(m => {
-        const w = getWinner(m);
-        if (currentWinFilter !== "all" && w !== currentWinFilter) return false;
-        const disp = getDisplayLabel(m).toLowerCase();
-        if (q && !(disp.includes(q) || (CAT_NAMES[m.cat] || "").toLowerCase().includes(q))) return false;
-        return true;
-      });
-      document.getElementById("totalCountTag").textContent = `${filtered.length} de ${METRICS.length} quesitos`;
-      document.getElementById("allStatsBody").innerHTML = filtered.map(m => {
-        const w = getWinner(m);
-        const adv = getAdvantageText(m);
-        const rule = RULE_HINTS[m.id] || (m.lowerBetter ? "Menor é melhor." : "");
-        const tag = w === "flu"
-          ? `<span class="tag-win tag-flu">Fluminense</span><div class="diff-line"><span class="diff-flu">${adv.text}</span></div>`
-          : w === "bota"
-          ? `<span class="tag-win tag-bota">Botafogo</span><div class="diff-line"><span class="diff-bota">${adv.text}</span></div>`
-          : `<span class="tag-win tag-emp">Empate</span>`;
-        return `
-          <tr>
-            <td style="color:var(--muted)">${CAT_NAMES[m.cat] || m.cat}</td>
-            <td><strong>${getDisplayLabel(m)}</strong> ${getAutoDot(m)}${rule ? `<div class="rule-hint">${rule}</div>` : ""}</td>
-            <td class="${w === 'flu' ? 'flu-color' : ''}"><strong>${fmt(m.flu, m)}</strong></td>
-            <td class="${w === 'bota' ? 'bota-color' : ''}"><strong>${fmt(m.bota, m)}</strong></td>
-            <td>${tag}</td>
-          </tr>`;
-      }).join("");
-    }
-
-    function copyTextFallback(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-      } finally {
-        document.body.removeChild(ta);
-      }
-    }
-
-    function bindEvents() {
-      const guideBtn = document.getElementById("guideToggleBtn");
-      const guideStrip = document.getElementById("guideStrip");
-      if (guideBtn && guideStrip) {
-        guideBtn.addEventListener("click", () => {
-          const isOpen = guideStrip.classList.toggle("open");
-          guideBtn.setAttribute("aria-expanded", String(isOpen));
-          guideBtn.textContent = isOpen ? "Ocultar guia ▴" : "Como funciona? ▾";
-        });
-      }
-
-      const topBtn = document.getElementById("backToTopBtn");
-      if (topBtn) {
-        window.addEventListener("scroll", () => {
-          topBtn.classList.toggle("visible", window.scrollY > 320);
-        }, { passive: true });
-        topBtn.addEventListener("click", () => {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-      }
-
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-          document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-          btn.classList.add("active");
-          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-        });
-      });
-
-      ["w-titulos","w-classico","w-competicoes","w-publico","w-base"].forEach(id => {
-        document.getElementById(id).addEventListener("input", computeIndex);
-      });
-
-      const PRESETS = { equilibrado: [5, 4, 4, 3, 2], titulos: [10, 3, 4, 1, 2], classico: [4, 10, 3, 2, 1], torcida: [3, 2, 3, 10, 2] };
-      document.querySelectorAll("#presetGroup .pill").forEach(p => {
-        p.addEventListener("click", () => {
-          document.querySelectorAll("#presetGroup .pill").forEach(x => x.classList.remove("active"));
-          p.classList.add("active");
-          const vals = PRESETS[p.dataset.preset];
-          ["w-titulos","w-classico","w-competicoes","w-publico","w-base"].forEach((id, i) => { document.getElementById(id).value = vals[i]; });
-          computeIndex();
-        });
-      });
-
-      document.querySelectorAll("#classicoFilter .pill").forEach(p => {
-        p.addEventListener("click", () => {
-          document.querySelectorAll("#classicoFilter .pill").forEach(x => x.classList.remove("active"));
-          p.classList.add("active");
-          renderClassico(p.dataset.recorte);
-        });
-      });
-
-      document.querySelectorAll("#pubChartToggle .pill").forEach(p => {
-        p.addEventListener("click", () => {
-          document.querySelectorAll("#pubChartToggle .pill").forEach(x => x.classList.remove("active"));
-          p.classList.add("active");
-          renderPublicoChart(p.dataset.pub);
-        });
-      });
-
-      document.getElementById("searchInput").addEventListener("input", renderAllTable);
-      document.querySelectorAll("#winnerFilter .pill").forEach(p => {
-        p.addEventListener("click", () => {
-          document.querySelectorAll("#winnerFilter .pill").forEach(x => x.classList.remove("active"));
-          p.classList.add("active");
-          currentWinFilter = p.dataset.win;
-          renderAllTable();
-        });
-      });
-
-      const copyBtn = document.getElementById("copySummaryBtn");
-      if (copyBtn) {
-        copyBtn.addEventListener("click", async () => {
-          if (!lastShareText) return;
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              await navigator.clipboard.writeText(lastShareText);
-            } else {
-              copyTextFallback(lastShareText);
-            }
-          } catch (e) {
-            copyTextFallback(lastShareText);
-          }
-          copyBtn.textContent = "Resumo copiado!";
-          copyBtn.classList.add("copied");
-          setTimeout(() => {
-            copyBtn.textContent = "Copiar resumo";
-            copyBtn.classList.remove("copied");
-          }, 2000);
-        });
-      }
-    }
-
-    function showError(msg) {
-      const b = document.getElementById("errorBanner");
-      b.style.display = "block";
-      b.innerHTML = msg;
-    }
-
-    async function init() {
-      bindEvents();
-      try {
-        const res = await fetch("./dados.json?v=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-
-        METRICS = Array.isArray(data.metrics) ? data.metrics : [];
-        CLASSICO_RECORTES = data.classico_recortes || {};
-        DECISOES = Array.isArray(data.decisoes) ? data.decisoes : [];
-        CONMEBOL_SERIES = data.conmebol_series || { labels: [], flu: [], bota: [] };
-        PUBLICO_SERIES = data.publico_series || { geral: { labels: [], flu: [], bota: [] }, br: { labels: [], flu: [], bota: [] } };
-
-        lastAtualizacaoLabel = data.ultima_atualizacao || "26/11/2026";
-        lastCorteLabel = formatIsoToBrasilia(data.ultimo_jogo_processado_iso) || lastAtualizacaoLabel;
-
-        document.getElementById("updateBadge").textContent = `Clássico Vovô • Atualizado em ${lastAtualizacaoLabel}`;
-        document.getElementById("lastGameBadge").textContent = `Último corte: ${lastCorteLabel}`;
-        document.getElementById("classicoDateTag").textContent = `Atualizado em ${lastAtualizacaoLabel} • Auto API`;
-        document.getElementById("footerUpdated").textContent = `Última atualização: ${lastAtualizacaoLabel} • Último corte: ${lastCorteLabel}`;
-
-        renderGroup("titulos-nac", "sec-titulos-nac");
-        renderGroup("titulos-est", "sec-titulos-est");
-        renderGroup("base", "sec-base");
-        renderGroup("brasileirao", "sec-brasileirao");
-        renderGroup("libertadores", "sec-libertadores");
-        renderGroup("copas", "sec-copas");
-        renderGroup("rankings-cbf", "sec-rankings-cbf");
-        renderGroup("recordes-pub", "sec-recordes-pub");
-        renderGroup("torcida", "sec-torcida");
-
-        document.getElementById("decisoesBody").innerHTML = DECISOES.map(d => `
-          <tr><td>${d.ano}</td><td>${d.comp}</td><td><span class="tag-win ${d.win === 'Fluminense' ? 'tag-flu' : 'tag-bota'}">${d.win}</span></td></tr>
-        `).join("");
-
-        renderClassico("geral");
-        if (CONMEBOL_SERIES.labels && CONMEBOL_SERIES.labels.length) renderConmebolChart();
-        if (PUBLICO_SERIES.geral && PUBLICO_SERIES.geral.labels && PUBLICO_SERIES.geral.labels.length) renderPublicoChart("geral");
-        renderAllTable();
-        computeIndex();
-      } catch (err) {
-        console.error(err);
-        showError(`<strong>Erro ao carregar ou processar dados.json:</strong> ${err.message}`);
-      }
-    }
-
-    init();
-  </script>
-</body>
-</html>
+      if (f >
