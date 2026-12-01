@@ -348,15 +348,19 @@
       "group": "brasileirao",
       "label": "Campanhas no G4 do Brasileirão (1971–2026)",
       "flu": 14,
-      "bota": 13
+      "bota": 13,
+      "yearsF": "1975, 1976, 1984, 1988, 1991, 1995, 2001, 2002, 2007, 2010, 2011, 2012, 2022, 2026",
+      "yearsB": "1971, 1972, 1981, 1989, 1992, 1995, 2013, 2024 (e edições do recorte histórico)"
     },
     {
       "id": "art_br",
       "cat": "competicoes",
       "group": "brasileirao",
-      "label": "Artilheiros do Brasileirão",
+      "label": "Artilheiros do Brasileirão (2003–2026)",
       "flu": 6,
-      "bota": 2
+      "bota": 2,
+      "noteF": "Washington (08), Fred (12/14/16*), H. Dourado (17), Cano (22)",
+      "noteB": "Túlio Maravilha (1994, 1995 — pré-pontos corridos)"
     },
     {
       "id": "reb",
@@ -366,8 +370,8 @@
       "flu": 2,
       "bota": 3,
       "lowerBetter": true,
-      "noteF": "1 B + 1 C",
-      "noteB": "3 B"
+      "noteF": "1 B (1997) + 1 C (1998)",
+      "noteB": "3 B (2002, 2014, 2020)"
     },
     {
       "id": "z4",
