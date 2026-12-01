@@ -32,7 +32,9 @@
       "group": "titulos-nac",
       "label": "Campeonato Brasileiro",
       "flu": 4,
-      "bota": 3
+      "bota": 3,
+      "noteF": "1970, 1984, 2010, 2012",
+      "noteB": "1968, 1995, 2024"
     },
     {
       "id": "cdb",
@@ -40,7 +42,9 @@
       "group": "titulos-nac",
       "label": "Copa do Brasil",
       "flu": 1,
-      "bota": 0
+      "bota": 0,
+      "noteF": "2007",
+      "noteB": "—"
     },
     {
       "id": "lib",
@@ -48,7 +52,9 @@
       "group": "titulos-nac",
       "label": "Copa Libertadores",
       "flu": 1,
-      "bota": 1
+      "bota": 1,
+      "noteF": "2023",
+      "noteB": "2024"
     },
     {
       "id": "sula",
@@ -56,7 +62,9 @@
       "group": "titulos-nac",
       "label": "Sul-Americana / Copa CONMEBOL",
       "flu": 0,
-      "bota": 1
+      "bota": 1,
+      "noteF": "—",
+      "noteB": "1993 (CONMEBOL)"
     },
     {
       "id": "recopa",
@@ -64,7 +72,9 @@
       "group": "titulos-nac",
       "label": "Recopa Sul-Americana",
       "flu": 1,
-      "bota": 0
+      "bota": 0,
+      "noteF": "2024",
+      "noteB": "—"
     },
     {
       "id": "sec21",
@@ -73,8 +83,8 @@
       "label": "Títulos Relevantes no Século XXI",
       "flu": 5,
       "bota": 2,
-      "noteF": "2 BR, 1 CdB, 1 Lib, 1 Recopa",
-      "noteB": "1 Lib, 1 BR"
+      "noteF": "2 BR (10/12), 1 CdB (07), 1 Lib (23), 1 Rec (24)",
+      "noteB": "1 Lib (24), 1 BR (24)"
     },
     {
       "id": "carioca",
@@ -173,8 +183,8 @@
       "label": "Copa São Paulo Jr. (Títulos)",
       "flu": 5,
       "bota": 0,
-      "noteF": "7 finais",
-      "noteB": "1 final"
+      "noteF": "1971, 73, 77, 86, 89 (7 finais)",
+      "noteB": "1 final (1971)"
     },
     {
       "id": "car_u20",
@@ -359,8 +369,8 @@
       "label": "Artilheiros do Brasileirão (2003–2026)",
       "flu": 6,
       "bota": 2,
-      "noteF": "Washington (08), Fred (12/14/16*), H. Dourado (17), Cano (22)",
-      "noteB": "Túlio Maravilha (1994, 1995 — pré-pontos corridos)"
+      "yearsF": "Washington (2008 – 21 gols), Fred (2012 – 20 gols; 2014 – 18 gols; 2016* – 14 gols), Henrique Dourado (2017 – 18 gols), Germán Cano (2022 – 26 gols)",
+      "yearsB": "Túlio Maravilha (1994 – 19 gols; 1995 – 23 gols • pré-pontos corridos)"
     },
     {
       "id": "reb",
@@ -389,8 +399,8 @@
       "label": "Participações na Libertadores (25/11/26)",
       "flu": 12,
       "bota": 8,
-      "noteF": "1971, 85, 08, 11, 12, 13, 21, 22, 23, 24, 26, 27",
-      "noteB": "1963, 73, 96, 14, 17, 24, 25, 26"
+      "yearsF": "1971, 1985, 2008, 2011, 2012, 2013, 2021, 2022, 2023, 2024, 2026, 2027",
+      "yearsB": "1963, 1973, 1996, 2014, 2017, 2024, 2025, 2026"
     },
     {
       "id": "lib_jog",
@@ -462,7 +472,9 @@
       "group": "libertadores",
       "label": "Finais da Libertadores",
       "flu": 2,
-      "bota": 1
+      "bota": 1,
+      "noteF": "2008, 2023",
+      "noteB": "2024"
     },
     {
       "id": "cdb_part",
@@ -528,7 +540,9 @@
       "group": "copas",
       "label": "Finais da Copa do Brasil",
       "flu": 3,
-      "bota": 1
+      "bota": 1,
+      "noteF": "1992, 2005, 2007",
+      "noteB": "1999"
     },
     {
       "id": "sula_part",
