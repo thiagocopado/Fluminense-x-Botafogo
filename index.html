@@ -173,6 +173,12 @@
     .card-desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
     .sub-tag { font-size: 0.72rem; color: var(--muted); font-weight: 500; background: var(--surface-2); padding: 3px 9px; border-radius: 999px; }
 
+    .chart-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 22px 0 18px;
+    }
+
     .rule-hint {
       font-size: 0.72rem; color: #cbd5e1; background: rgba(255,255,255,0.04);
       border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 2px 7px; display: inline-block; margin-top: 4px;
@@ -515,7 +521,14 @@
           <div class="chart-legend"><span><i class="dot flu"></i> Fluminense</span><span><i class="dot bota"></i> Botafogo</span></div>
           <div class="chart-box" id="chartConmebol"></div>
           <div class="chart-detail" id="conmebolDetail"></div>
-          <div id="sec-rankings-cbf" style="margin-top:14px;"></div>
+
+          <hr class="chart-divider" />
+
+          <h2>Evolução no Ranking CBF (2022–2026) <span class="sub-tag">Menor posição = melhor</span></h2>
+          <p class="card-desc">Ranking Nacional de Clubes da CBF nos últimos cinco anos. Toque em qualquer ano para comparar.</p>
+          <div class="chart-legend"><span><i class="dot flu"></i> Fluminense</span><span><i class="dot bota"></i> Botafogo</span></div>
+          <div class="chart-box" id="chartCbf"></div>
+          <div class="chart-detail" id="cbfDetail"></div>
         </div>
       </div>
 
@@ -604,6 +617,7 @@
     let CLASSICO_RECORTES = {};
     let DECISOES = [];
     let CONMEBOL_SERIES = {};
+    let CBF_SERIES = {};
     let PUBLICO_SERIES = {};
     let currentWinFilter = "all";
     let lastShareText = "";
@@ -875,63 +889,64 @@
       `;
     }
 
-    function updateConmebolDetail(idx) {
-      const box = document.getElementById("conmebolDetail");
-      if (!box || !CONMEBOL_SERIES.labels || !CONMEBOL_SERIES.labels.length) return;
-      const lbl = CONMEBOL_SERIES.labels[idx];
-      const f = CONMEBOL_SERIES.flu[idx];
-      const b = CONMEBOL_SERIES.bota[idx];
-      const diff = Math.abs(f - b);
-      let advHtml = `<span style="color:var(--muted)">Empate</span>`;
-      if (f < b) advHtml = `<span class="diff-flu">Flu +${diff} pos. à frente</span>`;
-      else if (b < f) advHtml = `<span class="diff-bota">Bota +${diff} pos. à frente</span>`;
-
-      box.innerHTML = `
-        <div class="chart-detail-vals">
-          <strong>${lbl}</strong>
-          <span>Fluminense: <strong class="flu-color">${f}º</strong></span>
-          <span>Botafogo: <strong class="bota-color">${b}º</strong></span>
-          ${advHtml}
-        </div>
-        <span class="chart-detail-hint">Toque em outro ano</span>
-      `;
-    }
-
-    function renderConmebolChart() {
-      const W = 520, H = 210, padL = 36, padR = 20, padT = 20, padB = 30, maxPos = 65;
-      const n = CONMEBOL_SERIES.labels.length;
+    function renderRankingLineChart(series, containerId, detailId, maxPos, gridVals) {
+      if (!series || !series.labels || !series.labels.length) return;
+      const W = 520, H = 210, padL = 36, padR = 20, padT = 20, padB = 30;
+      const n = series.labels.length;
       const xStep = (W - padL - padR) / Math.max(n - 1, 1);
       const colW = Math.min(xStep * 0.72, 76);
       const yOf = v => padT + ((v - 1) / (maxPos - 1)) * (H - padT - padB);
-      const ptsF = CONMEBOL_SERIES.flu.map((v, i) => `${padL + i * xStep},${yOf(v)}`).join(" ");
-      const ptsB = CONMEBOL_SERIES.bota.map((v, i) => `${padL + i * xStep},${yOf(v)}`).join(" ");
+      const ptsF = series.flu.map((v, i) => `${padL + i * xStep},${yOf(v)}`).join(" ");
+      const ptsB = series.bota.map((v, i) => `${padL + i * xStep},${yOf(v)}`).join(" ");
       let grid = "", cols = "";
-      [1, 15, 30, 45, 60].forEach(v => {
+      gridVals.forEach(v => {
         const y = yOf(v);
         grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#252f42" stroke-dasharray="3 3"/><text x="6" y="${y+4}" fill="#93a1b8" font-size="11">${v}º</text>`;
       });
       const defaultIdx = n - 1;
-      CONMEBOL_SERIES.labels.forEach((lbl, i) => {
-        const x = padL + i * xStep, yf = yOf(CONMEBOL_SERIES.flu[i]), yb = yOf(CONMEBOL_SERIES.bota[i]);
+      series.labels.forEach((lbl, i) => {
+        const x = padL + i * xStep, yf = yOf(series.flu[i]), yb = yOf(series.bota[i]);
         cols += `
           <g class="chart-col ${i === defaultIdx ? 'selected' : ''}" data-idx="${i}">
             <rect class="col-bg" x="${x - colW / 2}" y="${padT - 8}" width="${colW}" height="${H - padT + 4}" rx="8"/>
             <text x="${x}" y="${H-8}" text-anchor="middle" fill="#93a1b8" font-size="11">${lbl}</text>
             <circle cx="${x}" cy="${yf}" r="4.5" fill="#ff5c77"/>
-            <text x="${x}" y="${yf-8}" text-anchor="middle" fill="#ff8fa3" font-size="11" font-weight="700">${CONMEBOL_SERIES.flu[i]}º</text>
+            <text x="${x}" y="${yf-8}" text-anchor="middle" fill="#ff8fa3" font-size="11" font-weight="700">${series.flu[i]}º</text>
             <circle cx="${x}" cy="${yb}" r="4.5" fill="#f3d266"/>
-            <text x="${x}" y="${yb+15}" text-anchor="middle" fill="#f3d266" font-size="11" font-weight="700">${CONMEBOL_SERIES.bota[i]}º</text>
+            <text x="${x}" y="${yb+15}" text-anchor="middle" fill="#f3d266" font-size="11" font-weight="700">${series.bota[i]}º</text>
           </g>`;
       });
-      const container = document.getElementById("chartConmebol");
+      const container = document.getElementById(containerId);
       container.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:220px;">${grid}<polyline fill="none" stroke="#ff5c77" stroke-width="2.5" points="${ptsF}"/><polyline fill="none" stroke="#f3d266" stroke-width="2.5" points="${ptsB}"/>${cols}</svg>`;
 
-      updateConmebolDetail(defaultIdx);
+      function updateDetail(idx) {
+        const box = document.getElementById(detailId);
+        if (!box) return;
+        const lbl = series.labels[idx];
+        const f = series.flu[idx];
+        const b = series.bota[idx];
+        const diff = Math.abs(f - b);
+        let advHtml = `<span style="color:var(--muted)">Empate</span>`;
+        if (f < b) advHtml = `<span class="diff-flu">Flu +${diff} pos. à frente</span>`;
+        else if (b < f) advHtml = `<span class="diff-bota">Bota +${diff} pos. à frente</span>`;
+
+        box.innerHTML = `
+          <div class="chart-detail-vals">
+            <strong>${lbl}</strong>
+            <span>Fluminense: <strong class="flu-color">${f}º</strong></span>
+            <span>Botafogo: <strong class="bota-color">${b}º</strong></span>
+            ${advHtml}
+          </div>
+          <span class="chart-detail-hint">Toque em outro ano</span>
+        `;
+      }
+
+      updateDetail(defaultIdx);
       container.querySelectorAll(".chart-col").forEach(col => {
         col.addEventListener("click", () => {
           container.querySelectorAll(".chart-col").forEach(c => c.classList.remove("selected"));
           col.classList.add("selected");
-          updateConmebolDetail(+col.dataset.idx);
+          updateDetail(+col.dataset.idx);
         });
       });
     }
@@ -1165,6 +1180,7 @@
         CLASSICO_RECORTES = data.classico_recortes || {};
         DECISOES = Array.isArray(data.decisoes) ? data.decisoes : [];
         CONMEBOL_SERIES = data.conmebol_series || { labels: [], flu: [], bota: [] };
+        CBF_SERIES = data.cbf_series || { labels: [], flu: [], bota: [] };
         PUBLICO_SERIES = data.publico_series || { geral: { labels: [], flu: [], bota: [] }, br: { labels: [], flu: [], bota: [] } };
 
         lastAtualizacaoLabel = data.ultima_atualizacao || "26/11/2026";
@@ -1181,7 +1197,6 @@
         renderGroup("brasileirao", "sec-brasileirao");
         renderGroup("libertadores", "sec-libertadores");
         renderGroup("copas", "sec-copas");
-        renderGroup("rankings-cbf", "sec-rankings-cbf");
         renderGroup("recordes-pub", "sec-recordes-pub");
         renderGroup("torcida", "sec-torcida");
 
@@ -1190,7 +1205,8 @@
         `).join("");
 
         renderClassico("geral");
-        if (CONMEBOL_SERIES.labels && CONMEBOL_SERIES.labels.length) renderConmebolChart();
+        renderRankingLineChart(CONMEBOL_SERIES, "chartConmebol", "conmebolDetail", 65, [1, 15, 30, 45, 60]);
+        renderRankingLineChart(CBF_SERIES, "chartCbf", "cbfDetail", 22, [1, 5, 10, 15, 20]);
         if (PUBLICO_SERIES.geral && PUBLICO_SERIES.geral.labels && PUBLICO_SERIES.geral.labels.length) renderPublicoChart("geral");
         renderAllTable();
         computeIndex();
