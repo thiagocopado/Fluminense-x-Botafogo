@@ -591,16 +591,6 @@
       "suffix": "º"
     },
     {
-      "id": "rk_cbf25",
-      "cat": "competicoes",
-      "group": "rankings-cbf",
-      "label": "Ranking CBF 2025 (posição)",
-      "flu": 7,
-      "bota": 8,
-      "lowerBetter": true,
-      "suffix": "º"
-    },
-    {
       "id": "rk_cbf26",
       "cat": "competicoes",
       "group": "rankings-cbf",
@@ -896,6 +886,29 @@
       59,
       21,
       19
+    ]
+  },
+  "cbf_series": {
+    "labels": [
+      "2022",
+      "2023",
+      "2024",
+      "2025",
+      "2026"
+    ],
+    "flu": [
+      9,
+      6,
+      7,
+      7,
+      6
+    ],
+    "bota": [
+      18,
+      16,
+      14,
+      8,
+      7
     ]
   },
   "publico_series": {
