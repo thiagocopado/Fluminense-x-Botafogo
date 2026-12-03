@@ -3,9 +3,7 @@
   "ultimo_jogo_processado_iso": "2026-12-02T21:30:00-03:00",
   "ids_processados": [
     "espn_401841336",
-    "espn_401841337",
-    "espn_401841344",
-    "espn_401841346"
+    "espn_401841337"
   ],
   "pontos_corridos": {
     "flu": {
@@ -304,16 +302,16 @@
       "id": "part_71",
       "cat": "competicoes",
       "group": "brasileirao",
-      "label": "Participações Série A (1971–2026)",
-      "flu": 54,
+      "label": "Participações Série A (1971–2027)",
+      "flu": 55,
       "bota": 53
     },
     {
       "id": "part_37",
       "cat": "competicoes",
       "group": "brasileirao",
-      "label": "Participações Série A (1937–2026)",
-      "flu": 61,
+      "label": "Participações Série A (1937–2027)",
+      "flu": 62,
       "bota": 61
     },
     {
