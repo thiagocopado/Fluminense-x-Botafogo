@@ -1,30 +1,28 @@
 {
   "ultima_atualizacao": "03/12/2026",
-  "ultimo_jogo_processado_iso": "2026-12-02T21:30:00-03:00",
+  "ultimo_jogo_processado_iso": "2026-11-28T21:00:00-03:00",
   "ids_processados": [
     "espn_401841336",
-    "espn_401841337",
-    "espn_401841344",
-    "espn_401841346"
+    "espn_401841337"
   ],
   "pontos_corridos": {
     "flu": {
-      "j": 932,
+      "j": 931,
       "v": 371,
       "e": 239,
-      "d": 322,
+      "d": 321,
       "pts": 1354,
-      "gp": 1239,
-      "gc": 1155
+      "gp": 1238,
+      "gc": 1153
     },
     "bota": {
-      "j": 810,
+      "j": 809,
       "v": 298,
       "e": 222,
-      "d": 290,
+      "d": 289,
       "pts": 1116,
       "gp": 1041,
-      "gc": 1012
+      "gc": 1008
     }
   },
   "metrics": [
@@ -323,18 +321,18 @@
       "label": "Pontos nos Pontos Corridos (2003–2026)",
       "flu": 1354,
       "bota": 1116,
-      "noteF": "932J • 371V • 239E • 322D (+2 STJD 03)",
-      "noteB": "810J • 298V • 222E • 290D"
+      "noteF": "931J • 371V • 239E • 321D (+2 STJD 03)",
+      "noteB": "809J • 298V • 222E • 289D"
     },
     {
       "id": "gp_pc",
       "cat": "competicoes",
       "group": "brasileirao",
       "label": "Gols Marcados nos Pontos Corridos (2003–2026)",
-      "flu": 1239,
+      "flu": 1238,
       "bota": 1041,
-      "noteF": "GS: 1155 • SG: +84",
-      "noteB": "GS: 1012 • SG: +29"
+      "noteF": "GS: 1153 • SG: +85",
+      "noteB": "GS: 1008 • SG: +33"
     },
     {
       "id": "pts_unif71",
@@ -390,10 +388,10 @@
       "group": "brasileirao",
       "label": "Rebaixamentos (menor é melhor)",
       "flu": 2,
-      "bota": 3,
+      "bota": 4,
       "lowerBetter": true,
       "noteF": "1 B (1997) + 1 C (1998)",
-      "noteB": "3 B (2002, 2014, 2020)"
+      "noteB": "4 B (2002, 2014, 2020, 2026)"
     },
     {
       "id": "z4",
@@ -401,7 +399,7 @@
       "group": "brasileirao",
       "label": "Rodadas no Z4 (2003–2026 • menor é melhor)",
       "flu": 96,
-      "bota": 124,
+      "bota": 125,
       "lowerBetter": true
     },
     {
