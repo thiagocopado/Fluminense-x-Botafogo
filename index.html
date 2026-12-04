@@ -108,27 +108,70 @@
     .vs-pill { text-align: center; padding: 10px 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.82rem; color: var(--muted); }
     .vs-pill strong { display: block; color: var(--text); font-size: 1rem; margin-bottom: 2px; }
 
-    .quick-summary {
+    .summary-bar {
       margin-top: 14px;
-      background: rgba(11, 14, 20, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .summary-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .summary-toggle-btn:hover { background: rgba(255,255,255,0.12); border-color: #4b5d80; }
+    .summary-drawer {
+      display: none;
+      width: 100%;
+      margin-top: 12px;
+      background: rgba(11, 14, 20, 0.65);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px 16px;
+      padding: 16px;
+      animation: fadeIn 0.2s ease;
+    }
+    .summary-drawer.open { display: block; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 440px) { .summary-grid { grid-template-columns: 1fr; } }
+    .summary-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+    }
+    .summary-item-lbl { color: var(--muted); font-size: 0.72rem; margin-bottom: 2px; }
+    .summary-item-val { font-weight: 800; font-size: 0.9rem; color: var(--text); }
+    .summary-actions {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      gap: 10px;
+      justify-content: flex-end;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.07);
     }
-    .quick-summary-text { font-size: 0.86rem; color: var(--text); max-width: 780px; }
-    .quick-summary-text span { color: var(--muted); display: block; font-size: 0.78rem; margin-top: 2px; }
     .copy-btn {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid #3a4863;
       padding: 8px 14px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s;
@@ -365,14 +408,6 @@
         </div>
       </div>
 
-      <div class="quick-summary">
-        <div class="quick-summary-text" id="quickSummaryBox">
-          Carregando resumo do comparativo...
-          <span id="quickSummarySub">Aguardando leitura do dados.json</span>
-        </div>
-        <button type="button" class="copy-btn" id="copySummaryBtn">Copiar resumo</button>
-      </div>
-
       <div class="tug-wrap">
         <div class="tug-bar">
           <div class="tug-flu" id="tugFlu" style="width:50%"></div>
@@ -382,6 +417,17 @@
           <span id="tugFluLbl">Fluminense: 50%</span>
           <span id="tugEmpLbl">Empates: 0</span>
           <span id="tugBotaLbl">Botafogo: 50%</span>
+        </div>
+      </div>
+
+      <div class="summary-bar">
+        <button type="button" class="summary-toggle-btn" id="summaryToggleBtn" aria-expanded="false">Ver resumo completo ▾</button>
+        <div class="summary-drawer" id="summaryDrawer">
+          <div class="summary-grid" id="quickSummaryBox"></div>
+          <div class="summary-actions">
+            <button type="button" class="copy-btn" id="copySummaryBtn">Copiar para WhatsApp</button>
+            <button type="button" class="copy-btn" id="downloadSummaryBtn">Baixar resumo (.txt)</button>
+          </div>
         </div>
       </div>
     </header>
@@ -624,6 +670,8 @@
     let lastCorteLabel = "—";
     let lastAtualizacaoLabel = "—";
 
+    const SITE_URL = "https://thiagocopado.github.io/Fluminense-x-Botafogo/";
+
     const CAT_NAMES = {
       titulos: "Títulos & Troféus",
       classico: "Clássico Vovô",
@@ -653,6 +701,10 @@
       rk_cbf26: "Menor é melhor: posição mais próxima do 1º lugar indica melhor colocação.",
       divida: "Menor é melhor: menor dívida total representa melhor situação financeira."
     };
+
+    function getMetricById(id) {
+      return METRICS.find(m => m.id === id) || null;
+    }
 
     function getDisplayLabel(m) {
       if (!m || !m.label) return "";
@@ -821,23 +873,43 @@
       else if (diff >= 2) status = `Leve vantagem ${leader}`;
       document.getElementById("vereditoTexto").textContent = status;
 
+      const mBr = getMetricById("br");
+      const mLib = getMetricById("lib");
+      const mCar = getMetricById("carioca");
+      const mPts = getMetricById("pts_pc");
+      const mReb = getMetricById("reb");
       const gClassico = CLASSICO_RECORTES && CLASSICO_RECORTES.geral ? CLASSICO_RECORTES.geral : null;
-      const classicoResumo = gClassico
-        ? `Clássico Vovô: Flu ${gClassico.flu}V x ${gClassico.bota}V Bota (${gClassico.emp}E em ${gClassico.jogos}J)`
-        : "";
 
-      document.getElementById("quickSummaryBox").innerHTML = `
-        <strong>Resumo rápido (${status}):</strong> Fluminense ${finalFlu.toFixed(1)} x ${finalBota.toFixed(1)} Botafogo no índice ponderado — quesitos vencidos: <strong>Flu ${cFlu}</strong> x <strong>${cBota} Bota</strong> (${cEmp} empates).
-        <span id="quickSummarySub">${classicoResumo ? classicoResumo + " • " : ""}Base atualizada em ${lastAtualizacaoLabel} • Último corte: ${lastCorteLabel}</span>
-      `;
+      const summaryCards = [
+        mBr ? { lbl: "Brasileirão", val: `<span class="flu-color">Flu ${mBr.flu}</span> x <span class="bota-color">${mBr.bota} Bota</span>` } : null,
+        mLib ? { lbl: "Libertadores", val: `<span class="flu-color">Flu ${mLib.flu}</span> x <span class="bota-color">${mLib.bota} Bota</span>` } : null,
+        mCar ? { lbl: "Campeonato Carioca", val: `<span class="flu-color">Flu ${mCar.flu}</span> x <span class="bota-color">${mCar.bota} Bota</span>` } : null,
+        gClassico ? { lbl: "Clássico Vovô", val: `<span class="flu-color">${gClassico.flu}V</span> • ${gClassico.emp}E • <span class="bota-color">${gClassico.bota}V</span>` } : null,
+        mPts ? { lbl: "Pontos Corridos (2003+)", val: `<span class="flu-color">${mPts.flu.toLocaleString("pt-BR")}</span> x <span class="bota-color">${mPts.bota.toLocaleString("pt-BR")}</span>` } : null,
+        mReb ? { lbl: "Rebaixamentos", val: `<span class="flu-color">Flu ${mReb.flu}</span> x <span class="bota-color">${mReb.bota} Bota</span>` } : null
+      ].filter(Boolean);
+
+      document.getElementById("quickSummaryBox").innerHTML = summaryCards.map(c => `
+        <div class="summary-item">
+          <div class="summary-item-lbl">${c.lbl}</div>
+          <div class="summary-item-val">${c.val}</div>
+        </div>
+      `).join("");
 
       lastShareText = [
-        `Fluminense x Botafogo (${status})`,
-        `Índice Ponderado: Flu ${finalFlu.toFixed(1)} x ${finalBota.toFixed(1)} Botafogo`,
-        `Quesitos vencidos: Flu ${cFlu} x ${cBota} Bota (${cEmp} empates)`,
-        classicoResumo,
-        `Atualização: ${lastAtualizacaoLabel} | Último corte: ${lastCorteLabel}`
-      ].filter(Boolean).join("\n");
+        `🇭🇺 Fluminense x Botafogo ⭐ — Resumo do Clássico Vovô`,
+        `📊 Índice Ponderado: Flu ${finalFlu.toFixed(1)} x ${finalBota.toFixed(1)} Bota (${status})`,
+        `✅ Quesitos vencidos: Flu ${cFlu} x ${cBota} Bota (${cEmp} empates)`,
+        mBr ? `🏆 Brasileirão: Flu ${mBr.flu} x ${mBr.bota} Bota` : "",
+        mLib ? `🌎 Libertadores: Flu ${mLib.flu} x ${mLib.bota} Bota` : "",
+        mCar ? `🏅 Carioca: Flu ${mCar.flu} x ${mCar.bota} Bota` : "",
+        gClassico ? `⚔️ Clássico Vovô: Flu ${gClassico.flu}V x ${gClassico.bota}V Bota (${gClassico.emp}E em ${gClassico.jogos}J)` : "",
+        mPts ? `📈 Pontos Corridos: Flu ${mPts.flu.toLocaleString("pt-BR")} x ${mPts.bota.toLocaleString("pt-BR")} Bota` : "",
+        mReb ? `⬇️ Rebaixamentos: Flu ${mReb.flu} x ${mReb.bota} Bota` : "",
+        ``,
+        `🔗 Painel completo: ${SITE_URL}`,
+        `(Atualizado em ${lastAtualizacaoLabel})`
+      ].filter(line => line !== "").join("\n");
 
       document.getElementById("pillarBreakdown").innerHTML = Object.keys(CAT_NAMES).map(cat => {
         const p = pillarScores[cat];
@@ -1069,6 +1141,16 @@
         });
       }
 
+      const summaryBtn = document.getElementById("summaryToggleBtn");
+      const summaryDrawer = document.getElementById("summaryDrawer");
+      if (summaryBtn && summaryDrawer) {
+        summaryBtn.addEventListener("click", () => {
+          const isOpen = summaryDrawer.classList.toggle("open");
+          summaryBtn.setAttribute("aria-expanded", String(isOpen));
+          summaryBtn.textContent = isOpen ? "Ocultar resumo ▴" : "Ver resumo completo ▾";
+        });
+      }
+
       document.addEventListener("click", (e) => {
         const btn = e.target.closest(".years-toggle");
         if (!btn) return;
@@ -1156,9 +1238,25 @@
           copyBtn.textContent = "Resumo copiado!";
           copyBtn.classList.add("copied");
           setTimeout(() => {
-            copyBtn.textContent = "Copiar resumo";
+            copyBtn.textContent = "Copiar para WhatsApp";
             copyBtn.classList.remove("copied");
           }, 2000);
+        });
+      }
+
+      const downloadBtn = document.getElementById("downloadSummaryBtn");
+      if (downloadBtn) {
+        downloadBtn.addEventListener("click", () => {
+          if (!lastShareText) return;
+          const blob = new Blob([lastShareText], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "resumo-fluminense-x-botafogo.txt";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
         });
       }
     }
