@@ -1,5 +1,5 @@
 {
-  "ultima_atualizacao": "03/12/2026",
+  "ultima_atualizacao": "10/12/2026",
   "ultimo_jogo_processado_iso": "2026-12-02T21:30:00-03:00",
   "ids_processados": [
     "espn_401841336",
@@ -604,9 +604,9 @@
       "id": "rk_cbf26",
       "cat": "competicoes",
       "group": "rankings-cbf",
-      "label": "Ranking CBF 2026 (posição)",
+      "label": "Ranking CBF 2027 (posição)",
       "flu": 6,
-      "bota": 7,
+      "bota": 11,
       "lowerBetter": true,
       "suffix": "º"
     },
@@ -904,13 +904,15 @@
       "2023",
       "2024",
       "2025",
-      "2026"
+      "2026",
+      "2027"
     ],
     "flu": [
       9,
       6,
       7,
       7,
+      6,
       6
     ],
     "bota": [
@@ -918,7 +920,8 @@
       16,
       14,
       8,
-      7
+      7,
+      11
     ]
   },
   "publico_series": {
