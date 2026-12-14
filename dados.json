@@ -1,5 +1,5 @@
 {
-  "ultima_atualizacao": "10/12/2026",
+  "ultima_atualizacao": "14/12/2026",
   "ultimo_jogo_processado_iso": "2026-12-02T21:30:00-03:00",
   "ids_processados": [
     "espn_401841336",
@@ -594,9 +594,9 @@
       "id": "rk_con26",
       "cat": "competicoes",
       "group": "rankings-cbf",
-      "label": "Ranking CONMEBOL 2026 (posição)",
-      "flu": 11,
-      "bota": 19,
+      "label": "Ranking CONMEBOL 2027 (posição)",
+      "flu": 8,
+      "bota": 20,
       "lowerBetter": true,
       "suffix": "º"
     },
@@ -881,21 +881,24 @@
       "2023",
       "2024",
       "2025",
-      "2026"
+      "2026",
+      "2027"
     ],
     "flu": [
       30,
       32,
       12,
       10,
-      11
+      11,
+      8
     ],
     "bota": [
       50,
       59,
       59,
       21,
-      19
+      19,
+      20
     ]
   },
   "cbf_series": {
