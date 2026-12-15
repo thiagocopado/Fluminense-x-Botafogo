@@ -92,6 +92,31 @@
     }
     .guide-box strong { display: block; color: var(--text); font-size: 0.86rem; margin-bottom: 3px; }
 
+    .formula-box {
+      display: none;
+      margin-top: 12px;
+      background: rgba(11, 14, 20, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.6;
+      animation: fadeIn 0.2s ease;
+    }
+    .formula-box.open { display: grid; gap: 8px; }
+    .formula-box strong { color: var(--text); }
+    .formula-code {
+      display: inline-block;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      color: #e2e8f0;
+    }
+
     .scoreboard {
       display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center;
       background: rgba(11, 14, 20, 0.65); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px;
@@ -475,7 +500,7 @@
 
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="geral">Visão Geral & Índice</button>
-      <button class="tab-btn" data-tab="titulos">Títulos & Base</button>
+      <button class="tab-btn" data-tab="titulos">Títulos (Profissional e Base)</button>
       <button class="tab-btn" data-tab="classico">Clássico Vovô</button>
       <button class="tab-btn" data-tab="competicoes">Competições & Rankings</button>
       <button class="tab-btn" data-tab="publico">Público, Torcida & Seleção</button>
@@ -504,6 +529,16 @@
           <h2>Placar por Pilar <span class="sub-tag">Distribuição de 0 a 100</span></h2>
           <p class="card-desc">Mostra a proporção média de cada clube dentro de cada conjunto de quesitos.</p>
           <div id="pillarBreakdown"></div>
+          <div style="margin-top:12px;">
+            <button type="button" class="years-toggle" id="formulaToggleBtn" aria-expanded="false">Ver fórmula do cálculo ▾</button>
+            <div class="formula-box" id="formulaBox">
+              <div><strong>1. Nota de cada quesito (0 a 100):</strong><br/>
+              • Maior é melhor: <span class="formula-code">Flu ÷ (Flu + Bota) × 100</span> (ex.: 4 × 3 = 57,1 a 42,9).<br/>
+              • Menor é melhor (rebaixamentos, Z4, dívida, rankings): usa o inverso proporcional <span class="formula-code">(1/Flu) ÷ (1/Flu + 1/Bota) × 100</span>.</div>
+              <div><strong>2. Nota de cada pilar:</strong> média simples de todos os quesitos pertencentes àquele pilar.</div>
+              <div><strong>3. Índice Ponderado Final:</strong> <span class="formula-code">∑(Nota do Pilar × Peso) ÷ ∑(Pesos)</span>. A soma dos dois clubes sempre fecha em 100.</div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -542,19 +577,19 @@
     <section id="tab-titulos" class="panel">
       <div class="grid-2">
         <div class="card">
-          <h2>Nacionais & Internacionais <span class="sub-tag">Profissional</span></h2>
-          <p class="card-desc">Conquistas nacionais, continentais e recorte dos títulos relevantes no século XXI.</p>
+          <h2>Títulos do Profissional — Nacionais & Internacionais <span class="sub-tag">Time Principal</span></h2>
+          <p class="card-desc">Principais conquistas da equipe profissional no Brasil e na América do Sul.</p>
           <div id="sec-titulos-nac"></div>
         </div>
         <div class="card">
-          <h2>Estaduais, Turnos & Estádios <span class="sub-tag">RJ</span></h2>
+          <h2>Títulos do Profissional — Estaduais, Turnos & Estádios <span class="sub-tag">RJ</span></h2>
           <p class="card-desc">Campeonatos cariocas, sequências de títulos, turnos e troféus erguidos no Maracanã e no Engenhão.</p>
           <div id="sec-titulos-est"></div>
         </div>
       </div>
       <div class="card">
-        <h2>Categorias de Base (Sub-20 e Sub-17) <span class="sub-tag">Copinha, Carioca e CBF</span></h2>
-        <p class="card-desc">Desempenho das divisões de base nas principais competições nacionais e estaduais.</p>
+        <h2>Títulos da Base (Categorias Sub-20 e Sub-17) <span class="sub-tag">Formação de Atletas</span></h2>
+        <p class="card-desc">Conquistas das equipes juvenis (jogadores até 20 e 17 anos) nas principais competições nacionais e estaduais.</p>
         <div id="sec-base"></div>
       </div>
     </section>
@@ -1375,6 +1410,16 @@
         });
       }
 
+      const formulaBtn = document.getElementById("formulaToggleBtn");
+      const formulaBox = document.getElementById("formulaBox");
+      if (formulaBtn && formulaBox) {
+        formulaBtn.addEventListener("click", () => {
+          const isOpen = formulaBox.classList.toggle("open");
+          formulaBtn.setAttribute("aria-expanded", String(isOpen));
+          formulaBtn.textContent = isOpen ? "Ocultar fórmula ▴" : "Ver fórmula do cálculo ▾";
+        });
+      }
+
       const summaryBtn = document.getElementById("summaryToggleBtn");
       const summaryDrawer = document.getElementById("summaryDrawer");
       if (summaryBtn && summaryDrawer) {
@@ -1387,7 +1432,7 @@
 
       document.addEventListener("click", (e) => {
         const btn = e.target.closest(".years-toggle");
-        if (!btn) return;
+        if (!btn || btn.id === "formulaToggleBtn") return;
         const row = btn.closest(".stat-row");
         const box = row ? row.querySelector(".years-box") : null;
         if (!box) return;
