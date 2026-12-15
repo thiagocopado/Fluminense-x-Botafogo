@@ -337,7 +337,7 @@
     .pill { background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
     .pill.active { background: #2b364d; color: #fff; border-color: #5b729c; }
 
-    .slider-row { display: grid; grid-template-columns: 170px 1fr 44px; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 0.86rem; }
+    .slider-row { display: grid; grid-template-columns: 185px 1fr 44px; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 0.86rem; }
     @media (max-width: 520px) { .slider-row { grid-template-columns: 1fr 40px; } .slider-row span { grid-column: 1 / -1; } }
     input[type="range"] { accent-color: #ff5c77; width: 100%; cursor: pointer; }
 
@@ -518,11 +518,11 @@
             <button class="pill" data-preset="classico">Foco no Clássico</button>
             <button class="pill" data-preset="torcida">Público & Torcida</button>
           </div>
-          <div class="slider-row"><span>Títulos & Troféus</span><input type="range" min="0" max="10" value="5" id="w-titulos" /><strong id="v-titulos">5</strong></div>
+          <div class="slider-row"><span>Títulos do Profissional</span><input type="range" min="0" max="10" value="5" id="w-titulos" /><strong id="v-titulos">5</strong></div>
           <div class="slider-row"><span>Clássico Vovô</span><input type="range" min="0" max="10" value="4" id="w-classico" /><strong id="v-classico">4</strong></div>
           <div class="slider-row"><span>Competições & Rankings</span><input type="range" min="0" max="10" value="4" id="w-competicoes" /><strong id="v-competicoes">4</strong></div>
-          <div class="slider-row"><span>Público & Estrutura</span><input type="range" min="0" max="10" value="3" id="w-publico" /><strong id="v-publico">3</strong></div>
-          <div class="slider-row"><span>Base & Seleção</span><input type="range" min="0" max="10" value="2" id="w-base" /><strong id="v-base">2</strong></div>
+          <div class="slider-row"><span>Público, Torcida & Estrutura</span><input type="range" min="0" max="10" value="3" id="w-publico" /><strong id="v-publico">3</strong></div>
+          <div class="slider-row"><span>Títulos da Base & Seleção</span><input type="range" min="0" max="10" value="2" id="w-base" /><strong id="v-base">2</strong></div>
         </div>
 
         <div class="card">
@@ -770,11 +770,11 @@
     const SITE_URL = "https://thiagocopado.github.io/Fluminense-x-Botafogo/";
 
     const CAT_NAMES = {
-      titulos: "Títulos & Troféus",
+      titulos: "Títulos do Profissional",
       classico: "Clássico Vovô",
       competicoes: "Competições & Rankings",
-      publico: "Público & Estrutura",
-      base: "Base & Seleção"
+      publico: "Público, Torcida & Estrutura",
+      base: "Títulos da Base & Seleção"
     };
 
     const AUTO_METRIC_IDS = new Set([
