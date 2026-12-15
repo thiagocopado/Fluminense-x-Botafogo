@@ -1579,4 +1579,45 @@
         TEMPORADA_2026 = Array.isArray(data.temporada_2026) ? data.temporada_2026 : [];
         CONMEBOL_SERIES = data.conmebol_series || { labels: [], flu: [], bota: [] };
         CBF_SERIES = data.cbf_series || { labels: [], flu: [], bota: [] };
-        PUBLICO_SERIES = data.
+        PUBLICO_SERIES = data.publico_series || { geral: { labels: [], flu: [], bota: [] }, br: { labels: [], flu: [], bota: [] } };
+
+        lastAtualizacaoLabel = data.ultima_atualizacao || "14/12/2026";
+        lastCorteLabel = formatIsoToBrasilia(data.ultimo_jogo_processado_iso) || lastAtualizacaoLabel;
+
+        document.getElementById("updateBadge").textContent = `Clássico Vovô • Atualizado em ${lastAtualizacaoLabel}`;
+        document.getElementById("lastGameBadge").textContent = `Último corte: ${lastCorteLabel}`;
+        document.getElementById("classicoDateTag").textContent = `Atualizado em ${lastAtualizacaoLabel} • Auto API`;
+        document.getElementById("footerUpdated").textContent = `Última atualização: ${lastAtualizacaoLabel} • Último corte: ${lastCorteLabel}`;
+
+        renderGroup("titulos-nac", "sec-titulos-nac");
+        renderGroup("titulos-est", "sec-titulos-est");
+        renderGroup("base", "sec-base");
+        renderGroup("brasileirao", "sec-brasileirao");
+        renderGroup("libertadores", "sec-libertadores");
+        renderGroup("copas", "sec-copas");
+        renderGroup("recordes-pub", "sec-recordes-pub");
+        renderGroup("torcida", "sec-torcida");
+
+        document.getElementById("decisoesBody").innerHTML = DECISOES.map(d => `
+          <tr><td>${d.ano}</td><td>${d.comp}</td><td><span class="tag-win ${d.win === 'Fluminense' ? 'tag-flu' : 'tag-bota'}">${d.win}</span></td></tr>
+        `).join("");
+
+        renderDominance();
+        renderSeason2026();
+        renderUltimosClassicos();
+        renderClassico("geral");
+        renderRankingLineChart(CONMEBOL_SERIES, "chartConmebol", "conmebolDetail", 65, [1, 15, 30, 45, 60]);
+        renderRankingLineChart(CBF_SERIES, "chartCbf", "cbfDetail", 22, [1, 5, 10, 15, 20]);
+        if (PUBLICO_SERIES.geral && PUBLICO_SERIES.geral.labels && PUBLICO_SERIES.geral.labels.length) renderPublicoChart("geral");
+        renderAllTable();
+        computeIndex();
+      } catch (err) {
+        console.error(err);
+        showError(`<strong>Erro ao carregar ou processar dados.json:</strong> ${err.message}`);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
