@@ -337,7 +337,7 @@
     .pill { background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
     .pill.active { background: #2b364d; color: #fff; border-color: #5b729c; }
 
-    .slider-row { display: grid; grid-template-columns: 185px 1fr 44px; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 0.86rem; }
+    .slider-row { display: grid; grid-template-columns: 205px 1fr 44px; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 0.86rem; }
     @media (max-width: 520px) { .slider-row { grid-template-columns: 1fr 40px; } .slider-row span { grid-column: 1 / -1; } }
     input[type="range"] { accent-color: #ff5c77; width: 100%; cursor: pointer; }
 
@@ -434,7 +434,7 @@
       <div class="guide-strip" id="guideStrip">
         <div class="guide-box">
           <strong>1. Índice Ponderado</strong>
-          Média proporcional do desempenho dos clubes em 5 pilares (0 a 100). Mova os controles para testar o peso de cada área.
+          Média proporcional do desempenho dos clubes em 4 pilares (0 a 100). Mova os controles para testar o peso de cada área.
         </div>
         <div class="guide-box">
           <strong>2. Regra de "Menor é melhor"</strong>
@@ -518,11 +518,10 @@
             <button class="pill" data-preset="classico">Foco no Clássico</button>
             <button class="pill" data-preset="torcida">Público & Torcida</button>
           </div>
-          <div class="slider-row"><span>Títulos do Profissional</span><input type="range" min="0" max="10" value="5" id="w-titulos" /><strong id="v-titulos">5</strong></div>
+          <div class="slider-row"><span>Títulos (Profissional e Base)</span><input type="range" min="0" max="10" value="5" id="w-titulos" /><strong id="v-titulos">5</strong></div>
           <div class="slider-row"><span>Clássico Vovô</span><input type="range" min="0" max="10" value="4" id="w-classico" /><strong id="v-classico">4</strong></div>
           <div class="slider-row"><span>Competições & Rankings</span><input type="range" min="0" max="10" value="4" id="w-competicoes" /><strong id="v-competicoes">4</strong></div>
-          <div class="slider-row"><span>Público, Torcida & Estrutura</span><input type="range" min="0" max="10" value="3" id="w-publico" /><strong id="v-publico">3</strong></div>
-          <div class="slider-row"><span>Títulos da Base & Seleção</span><input type="range" min="0" max="10" value="2" id="w-base" /><strong id="v-base">2</strong></div>
+          <div class="slider-row"><span>Público, Torcida & Seleção</span><input type="range" min="0" max="10" value="3" id="w-publico" /><strong id="v-publico">3</strong></div>
         </div>
 
         <div class="card">
@@ -770,12 +769,19 @@
     const SITE_URL = "https://thiagocopado.github.io/Fluminense-x-Botafogo/";
 
     const CAT_NAMES = {
-      titulos: "Títulos do Profissional",
+      titulos: "Títulos (Profissional e Base)",
       classico: "Clássico Vovô",
       competicoes: "Competições & Rankings",
-      publico: "Público, Torcida & Estrutura",
-      base: "Títulos da Base & Seleção"
+      publico: "Público, Torcida & Seleção"
     };
+
+    function getPillar(m) {
+      if (m.group === "titulos-nac" || m.group === "titulos-est" || m.group === "base") return "titulos";
+      if (m.group === "classico") return "classico";
+      if (m.group === "brasileirao" || m.group === "libertadores" || m.group === "copas" || m.group === "rankings-cbf") return "competicoes";
+      if (m.group === "recordes-pub" || m.group === "torcida") return "publico";
+      return m.cat === "base" ? "titulos" : (m.cat || "competicoes");
+    }
 
     const AUTO_METRIC_IDS = new Set([
       "cl_vit", "cl_gols", "cl_car", "cl_br", "cl_mar", "cl_eng",
@@ -987,8 +993,7 @@
         titulos: +document.getElementById("w-titulos").value,
         classico: +document.getElementById("w-classico").value,
         competicoes: +document.getElementById("w-competicoes").value,
-        publico: +document.getElementById("w-publico").value,
-        base: +document.getElementById("w-base").value
+        publico: +document.getElementById("w-publico").value
       };
       Object.keys(weights).forEach(k => { document.getElementById("v-" + k).textContent = weights[k]; });
 
@@ -996,7 +1001,7 @@
       let weightedFlu = 0, totalW = 0;
 
       Object.keys(CAT_NAMES).forEach(cat => {
-        const list = METRICS.filter(m => m.cat === cat);
+        const list = METRICS.filter(m => getPillar(m) === cat);
         const avgFlu = list.length ? list.reduce((acc, m) => acc + getShare(m)[0], 0) / list.length : 50;
         pillarScores[cat] = { flu: avgFlu, bota: 100 - avgFlu, count: list.length };
         weightedFlu += avgFlu * weights[cat];
@@ -1361,7 +1366,8 @@
         const w = getWinner(m);
         if (currentWinFilter !== "all" && w !== currentWinFilter) return false;
         const disp = getDisplayLabel(m).toLowerCase();
-        if (q && !(disp.includes(q) || (CAT_NAMES[m.cat] || "").toLowerCase().includes(q))) return false;
+        const pillarName = (CAT_NAMES[getPillar(m)] || "").toLowerCase();
+        if (q && !(disp.includes(q) || pillarName.includes(q))) return false;
         return true;
       });
       document.getElementById("totalCountTag").textContent = `${filtered.length} de ${METRICS.length} quesitos`;
@@ -1376,7 +1382,7 @@
           : `<span class="tag-win tag-emp">Empate</span>`;
         return `
           <tr>
-            <td style="color:var(--muted)">${CAT_NAMES[m.cat] || m.cat}</td>
+            <td style="color:var(--muted)">${CAT_NAMES[getPillar(m)] || m.cat}</td>
             <td><strong>${getDisplayLabel(m)}</strong> ${getAutoDot(m)}${rule ? `<div class="rule-hint">${rule}</div>` : ""}</td>
             <td class="${w === 'flu' ? 'flu-color' : ''}"><strong>${fmt(m.flu, m)}</strong></td>
             <td class="${w === 'bota' ? 'bota-color' : ''}"><strong>${fmt(m.bota, m)}</strong></td>
@@ -1460,17 +1466,17 @@
         });
       });
 
-      ["w-titulos","w-classico","w-competicoes","w-publico","w-base"].forEach(id => {
+      ["w-titulos","w-classico","w-competicoes","w-publico"].forEach(id => {
         document.getElementById(id).addEventListener("input", computeIndex);
       });
 
-      const PRESETS = { equilibrado: [5, 4, 4, 3, 2], titulos: [10, 3, 4, 1, 2], classico: [4, 10, 3, 2, 1], torcida: [3, 2, 3, 10, 2] };
+      const PRESETS = { equilibrado: [5, 4, 4, 3], titulos: [10, 3, 4, 1], classico: [4, 10, 3, 2], torcida: [3, 2, 3, 10] };
       document.querySelectorAll("#presetGroup .pill").forEach(p => {
         p.addEventListener("click", () => {
           document.querySelectorAll("#presetGroup .pill").forEach(x => x.classList.remove("active"));
           p.classList.add("active");
           const vals = PRESETS[p.dataset.preset];
-          ["w-titulos","w-classico","w-competicoes","w-publico","w-base"].forEach((id, i) => { document.getElementById(id).value = vals[i]; });
+          ["w-titulos","w-classico","w-competicoes","w-publico"].forEach((id, i) => { document.getElementById(id).value = vals[i]; });
           computeIndex();
         });
       });
@@ -1573,45 +1579,4 @@
         TEMPORADA_2026 = Array.isArray(data.temporada_2026) ? data.temporada_2026 : [];
         CONMEBOL_SERIES = data.conmebol_series || { labels: [], flu: [], bota: [] };
         CBF_SERIES = data.cbf_series || { labels: [], flu: [], bota: [] };
-        PUBLICO_SERIES = data.publico_series || { geral: { labels: [], flu: [], bota: [] }, br: { labels: [], flu: [], bota: [] } };
-
-        lastAtualizacaoLabel = data.ultima_atualizacao || "14/12/2026";
-        lastCorteLabel = formatIsoToBrasilia(data.ultimo_jogo_processado_iso) || lastAtualizacaoLabel;
-
-        document.getElementById("updateBadge").textContent = `Clássico Vovô • Atualizado em ${lastAtualizacaoLabel}`;
-        document.getElementById("lastGameBadge").textContent = `Último corte: ${lastCorteLabel}`;
-        document.getElementById("classicoDateTag").textContent = `Atualizado em ${lastAtualizacaoLabel} • Auto API`;
-        document.getElementById("footerUpdated").textContent = `Última atualização: ${lastAtualizacaoLabel} • Último corte: ${lastCorteLabel}`;
-
-        renderGroup("titulos-nac", "sec-titulos-nac");
-        renderGroup("titulos-est", "sec-titulos-est");
-        renderGroup("base", "sec-base");
-        renderGroup("brasileirao", "sec-brasileirao");
-        renderGroup("libertadores", "sec-libertadores");
-        renderGroup("copas", "sec-copas");
-        renderGroup("recordes-pub", "sec-recordes-pub");
-        renderGroup("torcida", "sec-torcida");
-
-        document.getElementById("decisoesBody").innerHTML = DECISOES.map(d => `
-          <tr><td>${d.ano}</td><td>${d.comp}</td><td><span class="tag-win ${d.win === 'Fluminense' ? 'tag-flu' : 'tag-bota'}">${d.win}</span></td></tr>
-        `).join("");
-
-        renderDominance();
-        renderSeason2026();
-        renderUltimosClassicos();
-        renderClassico("geral");
-        renderRankingLineChart(CONMEBOL_SERIES, "chartConmebol", "conmebolDetail", 65, [1, 15, 30, 45, 60]);
-        renderRankingLineChart(CBF_SERIES, "chartCbf", "cbfDetail", 22, [1, 5, 10, 15, 20]);
-        if (PUBLICO_SERIES.geral && PUBLICO_SERIES.geral.labels && PUBLICO_SERIES.geral.labels.length) renderPublicoChart("geral");
-        renderAllTable();
-        computeIndex();
-      } catch (err) {
-        console.error(err);
-        showError(`<strong>Erro ao carregar ou processar dados.json:</strong> ${err.message}`);
-      }
-    }
-
-    init();
-  </script>
-</body>
-</html>
+        PUBLICO_SERIES = data.
