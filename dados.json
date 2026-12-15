@@ -25,6 +25,70 @@
       "gc": 1012
     }
   },
+  "temporada_2026": [
+    {
+      "label": "Brasileirão 2026",
+      "flu": "4º lugar (63 pts • G4)",
+      "bota": "17º lugar (43 pts • Z4)",
+      "win": "flu"
+    },
+    {
+      "label": "Aproveitamento na Série A",
+      "flu": "55% (18V 9E 11D • SG +13)",
+      "bota": "38% (11V 10E 17D • SG -16)",
+      "win": "flu"
+    },
+    {
+      "label": "Clássico Vovô em 2026 (3J)",
+      "flu": "2V • 1E • 0D (3 gols)",
+      "bota": "0V • 1E • 2D (1 gol)",
+      "win": "flu"
+    },
+    {
+      "label": "Turnos do Carioca 2026",
+      "flu": "Campeão Taça Guanabara",
+      "bota": "Campeão Taça Rio",
+      "win": "emp"
+    },
+    {
+      "label": "Rankings 2027 (CONMEBOL / CBF)",
+      "flu": "8º CONMEBOL • 6º CBF",
+      "bota": "20º CONMEBOL • 11º CBF",
+      "win": "flu"
+    }
+  ],
+  "ultimos_classicos": [
+    {
+      "data": "08/08/2026",
+      "comp": "Brasileirão 2026",
+      "placar": "Botafogo 1 x 1 Fluminense",
+      "win": "emp"
+    },
+    {
+      "data": "12/02/2026",
+      "comp": "Brasileirão 2026",
+      "placar": "Fluminense 1 x 0 Botafogo",
+      "win": "flu"
+    },
+    {
+      "data": "01/02/2026",
+      "comp": "Carioca 2026",
+      "placar": "Botafogo 0 x 1 Fluminense",
+      "win": "flu"
+    },
+    {
+      "data": "28/09/2025",
+      "comp": "Brasileirão 2025",
+      "placar": "Fluminense 2 x 0 Botafogo",
+      "win": "flu"
+    },
+    {
+      "data": "27/04/2025",
+      "comp": "Brasileirão 2025",
+      "placar": "Botafogo 2 x 0 Fluminense",
+      "win": "bota"
+    }
+  ],
   "metrics": [
     {
       "id": "br",
