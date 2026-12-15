@@ -516,12 +516,13 @@
             <button class="pill active" data-preset="equilibrado">Equilibrado</button>
             <button class="pill" data-preset="titulos">Foco em Títulos</button>
             <button class="pill" data-preset="classico">Foco no Clássico</button>
+            <button class="pill" data-preset="competicoes">Foco em Competições & Rankings</button>
             <button class="pill" data-preset="torcida">Público & Torcida</button>
           </div>
           <div class="slider-row"><span>Títulos (Profissional e Base)</span><input type="range" min="0" max="10" value="5" id="w-titulos" /><strong id="v-titulos">5</strong></div>
-          <div class="slider-row"><span>Clássico Vovô</span><input type="range" min="0" max="10" value="4" id="w-classico" /><strong id="v-classico">4</strong></div>
-          <div class="slider-row"><span>Competições & Rankings</span><input type="range" min="0" max="10" value="4" id="w-competicoes" /><strong id="v-competicoes">4</strong></div>
-          <div class="slider-row"><span>Público, Torcida & Seleção</span><input type="range" min="0" max="10" value="3" id="w-publico" /><strong id="v-publico">3</strong></div>
+          <div class="slider-row"><span>Clássico Vovô</span><input type="range" min="0" max="10" value="5" id="w-classico" /><strong id="v-classico">5</strong></div>
+          <div class="slider-row"><span>Competições & Rankings</span><input type="range" min="0" max="10" value="5" id="w-competicoes" /><strong id="v-competicoes">5</strong></div>
+          <div class="slider-row"><span>Público, Torcida & Seleção</span><input type="range" min="0" max="10" value="5" id="w-publico" /><strong id="v-publico">5</strong></div>
         </div>
 
         <div class="card">
@@ -1470,7 +1471,13 @@
         document.getElementById(id).addEventListener("input", computeIndex);
       });
 
-      const PRESETS = { equilibrado: [5, 4, 4, 3], titulos: [10, 3, 4, 1], classico: [4, 10, 3, 2], torcida: [3, 2, 3, 10] };
+      const PRESETS = {
+        equilibrado: [5, 5, 5, 5],
+        titulos: [10, 3, 4, 1],
+        classico: [4, 10, 3, 2],
+        competicoes: [3, 2, 10, 2],
+        torcida: [3, 2, 3, 10]
+      };
       document.querySelectorAll("#presetGroup .pill").forEach(p => {
         p.addEventListener("click", () => {
           document.querySelectorAll("#presetGroup .pill").forEach(x => x.classList.remove("active"));
