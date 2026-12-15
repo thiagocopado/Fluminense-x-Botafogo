@@ -98,7 +98,8 @@
     }
     .club-side { display: flex; flex-direction: column; gap: 4px; }
     .club-side.right { text-align: right; align-items: flex-end; }
-    .club-name { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .club-name { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .club-crest { width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5)); }
     .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
     .dot.flu { background: linear-gradient(135deg, var(--flu), var(--flu-2)); }
     .dot.bota { background: linear-gradient(135deg, #ffffff, var(--bota-accent)); }
@@ -178,6 +179,7 @@
       white-space: nowrap;
     }
     .copy-btn:hover { background: #263148; border-color: #6379a6; }
+    .copy-btn.primary { background: linear-gradient(135deg, rgba(158,27,50,0.45), rgba(0,122,61,0.3)); border-color: rgba(255,92,119,0.55); }
     .copy-btn.copied { background: rgba(16, 185, 129, 0.18); border-color: rgba(110, 231, 183, 0.5); color: #6ee7b7; }
 
     .tug-wrap { margin-top: 16px; }
@@ -188,12 +190,27 @@
     .tug-labels { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
 
     .tabs {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 14, 20, 0.92); backdrop-filter: blur(10px); padding: 10px 0; border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 8px;
+      margin-bottom: 22px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 14, 20, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
     }
+    .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
-      background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 10px 16px;
-      border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+      flex: 0 0 auto;
+      white-space: nowrap;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 9px 15px;
+      border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
     }
     .tab-btn:hover { color: var(--text); border-color: #3a4863; }
     .tab-btn.active { background: linear-gradient(135deg, rgba(158,27,50,0.35), rgba(0,122,61,0.22)); color: #fff; border-color: rgba(255,92,119,0.65); }
@@ -242,6 +259,21 @@
     .diff-line { font-size: 0.74rem; color: var(--muted); margin-top: 5px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .diff-flu { color: #ff7b92; font-weight: 700; }
     .diff-bota { color: #f5d873; font-weight: 700; }
+
+    .dom-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 680px) { .dom-grid { grid-template-columns: 1fr; } }
+    .dom-box { background: rgba(11, 14, 20, 0.55); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .dom-box h3 { font-size: 0.88rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .dom-list { display: grid; gap: 8px; }
+    .dom-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.82rem; padding: 7px 10px; background: rgba(255,255,255,0.03); border-radius: 8px; }
+    .dom-item strong { white-space: nowrap; }
+
+    .recent-strip { display: grid; gap: 8px; margin-top: 4px; }
+    .recent-item {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; background: rgba(11, 14, 20, 0.55); border: 1px solid var(--border); border-radius: 10px; font-size: 0.84rem;
+    }
+    .recent-meta { font-size: 0.75rem; color: var(--muted); }
 
     .years-toggle {
       background: rgba(255,255,255,0.05);
@@ -391,7 +423,11 @@
 
       <div class="scoreboard">
         <div class="club-side">
-          <div class="club-name"><span class="dot flu"></span> Fluminense FC</div>
+          <div class="club-name">
+            <img class="club-crest" src="https://ssl.gstatic.com/onebox/media/sports/logos/optimized/fCMxMMDF2AZPU7LzYKSlig_500x500.png" alt="Fluminense" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
+            <span class="dot flu" style="display:none"></span>
+            Fluminense FC
+          </div>
           <div class="big-score flu-color" id="fluIndex">0.0</div>
           <div style="font-size:0.82rem;color:var(--muted)" id="fluQuesitos">0 quesitos vencidos</div>
         </div>
@@ -402,7 +438,11 @@
         </div>
 
         <div class="club-side right">
-          <div class="club-name">Botafogo FR <span class="dot bota"></span></div>
+          <div class="club-name">
+            Botafogo FR
+            <img class="club-crest" src="https://ssl.gstatic.com/onebox/media/sports/logos/optimized/KLDWYp-H8CAOT9H_JgizRg_500x500.png" alt="Botafogo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
+            <span class="dot bota" style="display:none"></span>
+          </div>
           <div class="big-score bota-color" id="botaIndex">0.0</div>
           <div style="font-size:0.82rem;color:var(--muted)" id="botaQuesitos">0 quesitos vencidos</div>
         </div>
@@ -425,6 +465,7 @@
         <div class="summary-drawer" id="summaryDrawer">
           <div class="summary-grid" id="quickSummaryBox"></div>
           <div class="summary-actions">
+            <button type="button" class="copy-btn primary" id="downloadPngBtn">Baixar Imagem (.png)</button>
             <button type="button" class="copy-btn" id="copySummaryBtn">Copiar para WhatsApp</button>
             <button type="button" class="copy-btn" id="downloadSummaryBtn">Baixar resumo (.txt)</button>
           </div>
@@ -464,6 +505,18 @@
           <p class="card-desc">Mostra a proporção média de cada clube dentro de cada conjunto de quesitos.</p>
           <div id="pillarBreakdown"></div>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>Onde Cada Um Domina <span class="sub-tag">Maiores trunfos</span></h2>
+        <p class="card-desc">Os 3 quesitos em que cada clube tem maior vantagem proporcional no comparativo.</p>
+        <div class="dom-grid" id="dominanceGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Raio-X da Temporada 2026 <span class="sub-tag">Ano fechado</span></h2>
+        <p class="card-desc">Resumo direto do desempenho dos dois clubes na temporada 2026.</p>
+        <div id="season2026Box"></div>
       </div>
 
       <div class="grid-2">
@@ -521,6 +574,12 @@
         <div class="tug-wrap" id="classicoBarWrap"></div>
       </div>
 
+      <div class="card">
+        <h2>Últimos 5 Clássicos Vovô <span class="sub-tag">Momento recente</span></h2>
+        <p class="card-desc">Confrontos mais recentes entre Fluminense e Botafogo (2025–2026).</p>
+        <div class="recent-strip" id="ultimosClassicosBox"></div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <h2>Recordes & Marcas do Confronto <span class="sub-tag">Histórico</span></h2>
@@ -562,7 +621,7 @@
           <div id="sec-copas"></div>
         </div>
         <div class="card">
-          <h2>Evolução no Ranking CONMEBOL (2022–2026) <span class="sub-tag">Menor posição = melhor</span></h2>
+          <h2>Evolução no Ranking CONMEBOL (2022–2027) <span class="sub-tag">Menor posição = melhor</span></h2>
           <p class="card-desc">Quanto mais alto no gráfico, melhor a colocação do clube. Toque em qualquer ano para ver os detalhes.</p>
           <div class="chart-legend"><span><i class="dot flu"></i> Fluminense</span><span><i class="dot bota"></i> Botafogo</span></div>
           <div class="chart-box" id="chartConmebol"></div>
@@ -570,8 +629,8 @@
 
           <hr class="chart-divider" />
 
-          <h2>Evolução no Ranking CBF (2022–2026) <span class="sub-tag">Menor posição = melhor</span></h2>
-          <p class="card-desc">Ranking Nacional de Clubes da CBF nos últimos cinco anos. Toque em qualquer ano para comparar.</p>
+          <h2>Evolução no Ranking CBF (2022–2027) <span class="sub-tag">Menor posição = melhor</span></h2>
+          <p class="card-desc">Ranking Nacional de Clubes da CBF nos últimos anos. Toque em qualquer ano para comparar.</p>
           <div class="chart-legend"><span><i class="dot flu"></i> Fluminense</span><span><i class="dot bota"></i> Botafogo</span></div>
           <div class="chart-box" id="chartCbf"></div>
           <div class="chart-detail" id="cbfDetail"></div>
@@ -662,6 +721,8 @@
     let METRICS = [];
     let CLASSICO_RECORTES = {};
     let DECISOES = [];
+    let ULTIMOS_CLASSICOS = [];
+    let TEMPORADA_2026 = [];
     let CONMEBOL_SERIES = {};
     let CBF_SERIES = {};
     let PUBLICO_SERIES = {};
@@ -669,6 +730,7 @@
     let lastShareText = "";
     let lastCorteLabel = "—";
     let lastAtualizacaoLabel = "—";
+    let lastIndexSnapshot = { flu: 50, bota: 50, cFlu: 0, cBota: 0, cEmp: 0, status: "" };
 
     const SITE_URL = "https://thiagocopado.github.io/Fluminense-x-Botafogo/";
 
@@ -825,6 +887,66 @@
       }).join("");
     }
 
+    function renderDominance() {
+      const el = document.getElementById("dominanceGrid");
+      if (!el || !METRICS.length) return;
+      const scored = METRICS.map(m => ({ m, share: getShare(m)[0], w: getWinner(m) }));
+      const topFlu = scored.filter(x => x.w === "flu").sort((a, b) => b.share - a.share).slice(0, 3);
+      const topBota = scored.filter(x => x.w === "bota").sort((a, b) => a.share - b.share).slice(0, 3);
+
+      const renderList = (arr, cls) => arr.map(({ m }) => `
+        <div class="dom-item">
+          <span>${getDisplayLabel(m)}</span>
+          <strong class="${cls}">${fmt(m.flu, m)} x ${fmt(m.bota, m)}</strong>
+        </div>
+      `).join("");
+
+      el.innerHTML = `
+        <div class="dom-box">
+          <h3><span class="dot flu"></span> Principais trunfos — Fluminense</h3>
+          <div class="dom-list">${renderList(topFlu, "flu-color")}</div>
+        </div>
+        <div class="dom-box">
+          <h3><span class="dot bota"></span> Principais trunfos — Botafogo</h3>
+          <div class="dom-list">${renderList(topBota, "bota-color")}</div>
+        </div>
+      `;
+    }
+
+    function renderSeason2026() {
+      const el = document.getElementById("season2026Box");
+      if (!el || !TEMPORADA_2026.length) return;
+      el.innerHTML = TEMPORADA_2026.map(item => `
+        <div class="stat-row">
+          <div class="stat-header">
+            <span class="val-flu ${item.win === 'flu' ? 'win' : ''}" style="font-size:0.84rem">${item.flu}</span>
+            <span class="stat-label">${item.label}</span>
+            <span class="val-bota ${item.win === 'bota' ? 'win' : ''}" style="font-size:0.84rem">${item.bota}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderUltimosClassicos() {
+      const el = document.getElementById("ultimosClassicosBox");
+      if (!el || !ULTIMOS_CLASSICOS.length) return;
+      el.innerHTML = ULTIMOS_CLASSICOS.map(j => {
+        const tag = j.win === "flu"
+          ? `<span class="tag-win tag-flu">Fluminense</span>`
+          : j.win === "bota"
+          ? `<span class="tag-win tag-bota">Botafogo</span>`
+          : `<span class="tag-win tag-emp">Empate</span>`;
+        return `
+          <div class="recent-item">
+            <div>
+              <strong>${j.placar}</strong>
+              <div class="recent-meta">${j.data} • ${j.comp}</div>
+            </div>
+            ${tag}
+          </div>`;
+      }).join("");
+    }
+
     function computeIndex() {
       const weights = {
         titulos: +document.getElementById("w-titulos").value,
@@ -872,6 +994,8 @@
       else if (diff >= 6) status = `Vantagem ${leader}`;
       else if (diff >= 2) status = `Leve vantagem ${leader}`;
       document.getElementById("vereditoTexto").textContent = status;
+
+      lastIndexSnapshot = { flu: finalFlu, bota: finalBota, cFlu, cBota, cEmp, status };
 
       const mBr = getMetricById("br");
       const mLib = getMetricById("lib");
@@ -924,6 +1048,116 @@
             <div class="mini-bar"><div class="f" style="width:${p.flu.toFixed(1)}%"></div><div class="b" style="width:${p.bota.toFixed(1)}%"></div></div>
           </div>`;
       }).join("");
+    }
+
+    function generateSummaryPng() {
+      const c = document.createElement("canvas");
+      c.width = 1080;
+      c.height = 1350;
+      const ctx = c.getContext("2d");
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 1080, 1350);
+      bgGrad.addColorStop(0, "#1a0c14");
+      bgGrad.addColorStop(0.5, "#0b0e14");
+      bgGrad.addColorStop(1, "#18150c");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      ctx.strokeStyle = "#252f42";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(48, 48, 984, 1254);
+
+      ctx.fillStyle = "#93a1b8";
+      ctx.font = "700 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`CLÁSSICO VOVÔ • ATUALIZADO EM ${lastAtualizacaoLabel.toUpperCase()}`, 540, 118);
+
+      ctx.fillStyle = "#eef2f7";
+      ctx.font = "900 58px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("FLUMINENSE  x  BOTAFOGO", 540, 195);
+
+      ctx.fillStyle = "rgba(19,24,34,0.92)";
+      ctx.fillRect(88, 240, 904, 240);
+      ctx.strokeStyle = "#2b364d";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(88, 240, 904, 240);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ff5c77";
+      ctx.font = "900 84px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText(lastIndexSnapshot.flu.toFixed(1), 130, 365);
+      ctx.fillStyle = "#93a1b8";
+      ctx.font = "600 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText(`${lastIndexSnapshot.cFlu} quesitos vencidos`, 130, 415);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#f3d266";
+      ctx.font = "900 84px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText(lastIndexSnapshot.bota.toFixed(1), 950, 365);
+      ctx.fillStyle = "#93a1b8";
+      ctx.font = "600 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText(`${lastIndexSnapshot.cBota} quesitos vencidos`, 950, 415);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#eef2f7";
+      ctx.font = "800 26px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("ÍNDICE PONDERADO", 540, 335);
+      ctx.fillStyle = "#93a1b8";
+      ctx.font = "600 22px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText(lastIndexSnapshot.status, 540, 375);
+
+      const mBr = getMetricById("br");
+      const mLib = getMetricById("lib");
+      const mCar = getMetricById("carioca");
+      const mPts = getMetricById("pts_pc");
+      const mReb = getMetricById("reb");
+      const gCl = CLASSICO_RECORTES && CLASSICO_RECORTES.geral ? CLASSICO_RECORTES.geral : null;
+
+      const rows = [
+        mBr ? ["Brasileirão", `${mBr.flu}`, `${mBr.bota}`] : null,
+        mLib ? ["Libertadores", `${mLib.flu}`, `${mLib.bota}`] : null,
+        mCar ? ["Campeonato Carioca", `${mCar.flu}`, `${mCar.bota}`] : null,
+        gCl ? ["Clássico Vovô (Vitórias)", `${gCl.flu}V`, `${gCl.bota}V`] : null,
+        mPts ? ["Pontos Corridos (2003+)", mPts.flu.toLocaleString("pt-BR"), mPts.bota.toLocaleString("pt-BR")] : null,
+        mReb ? ["Rebaixamentos", `${mReb.flu}`, `${mReb.bota}`] : null
+      ].filter(Boolean);
+
+      let y = 550;
+      rows.forEach(([label, vf, vb]) => {
+        ctx.fillStyle = "rgba(26,33,48,0.75)";
+        ctx.fillRect(88, y, 904, 92);
+        ctx.strokeStyle = "#252f42";
+        ctx.strokeRect(88, y, 904, 92);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ff6b84";
+        ctx.font = "900 38px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText(vf, 126, y + 60);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#eef2f7";
+        ctx.font = "700 28px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText(label, 540, y + 56);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#f3d266";
+        ctx.font = "900 38px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText(vb, 954, y + 60);
+
+        y += 110;
+      });
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#93a1b8";
+      ctx.font = "600 22px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("thiagocopado.github.io/Fluminense-x-Botafogo", 540, 1265);
+
+      const link = document.createElement("a");
+      link.download = "fluminense-x-botafogo-resumo.png";
+      link.href = c.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
 
     function renderClassico(recorte) {
@@ -1222,6 +1456,19 @@
         });
       });
 
+      const pngBtn = document.getElementById("downloadPngBtn");
+      if (pngBtn) {
+        pngBtn.addEventListener("click", () => {
+          generateSummaryPng();
+          pngBtn.textContent = "Imagem gerada!";
+          pngBtn.classList.add("copied");
+          setTimeout(() => {
+            pngBtn.textContent = "Baixar Imagem (.png)";
+            pngBtn.classList.remove("copied");
+          }, 2000);
+        });
+      }
+
       const copyBtn = document.getElementById("copySummaryBtn");
       if (copyBtn) {
         copyBtn.addEventListener("click", async () => {
@@ -1277,11 +1524,13 @@
         METRICS = Array.isArray(data.metrics) ? data.metrics : [];
         CLASSICO_RECORTES = data.classico_recortes || {};
         DECISOES = Array.isArray(data.decisoes) ? data.decisoes : [];
+        ULTIMOS_CLASSICOS = Array.isArray(data.ultimos_classicos) ? data.ultimos_classicos : [];
+        TEMPORADA_2026 = Array.isArray(data.temporada_2026) ? data.temporada_2026 : [];
         CONMEBOL_SERIES = data.conmebol_series || { labels: [], flu: [], bota: [] };
         CBF_SERIES = data.cbf_series || { labels: [], flu: [], bota: [] };
         PUBLICO_SERIES = data.publico_series || { geral: { labels: [], flu: [], bota: [] }, br: { labels: [], flu: [], bota: [] } };
 
-        lastAtualizacaoLabel = data.ultima_atualizacao || "26/11/2026";
+        lastAtualizacaoLabel = data.ultima_atualizacao || "14/12/2026";
         lastCorteLabel = formatIsoToBrasilia(data.ultimo_jogo_processado_iso) || lastAtualizacaoLabel;
 
         document.getElementById("updateBadge").textContent = `Clássico Vovô • Atualizado em ${lastAtualizacaoLabel}`;
@@ -1302,6 +1551,9 @@
           <tr><td>${d.ano}</td><td>${d.comp}</td><td><span class="tag-win ${d.win === 'Fluminense' ? 'tag-flu' : 'tag-bota'}">${d.win}</span></td></tr>
         `).join("");
 
+        renderDominance();
+        renderSeason2026();
+        renderUltimosClassicos();
         renderClassico("geral");
         renderRankingLineChart(CONMEBOL_SERIES, "chartConmebol", "conmebolDetail", 65, [1, 15, 30, 45, 60]);
         renderRankingLineChart(CBF_SERIES, "chartCbf", "cbfDetail", 22, [1, 5, 10, 15, 20]);
