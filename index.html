@@ -337,8 +337,9 @@
     .pill { background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
     .pill.active { background: #2b364d; color: #fff; border-color: #5b729c; }
 
-    .slider-row { display: grid; grid-template-columns: 205px 1fr 44px; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 0.86rem; }
-    @media (max-width: 520px) { .slider-row { grid-template-columns: 1fr 40px; } .slider-row span { grid-column: 1 / -1; } }
+    .slider-row { display: grid; grid-template-columns: 195px 1fr 82px; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 0.86rem; }
+    .slider-row strong { text-align: right; white-space: nowrap; font-size: 0.82rem; }
+    @media (max-width: 520px) { .slider-row { grid-template-columns: 1fr 82px; } .slider-row span { grid-column: 1 / -1; } }
     input[type="range"] { accent-color: #ff5c77; width: 100%; cursor: pointer; }
 
     .table-wrap { overflow-x: auto; }
@@ -519,10 +520,10 @@
             <button class="pill" data-preset="competicoes">Foco em Competições & Rankings</button>
             <button class="pill" data-preset="torcida">Público & Torcida</button>
           </div>
-          <div class="slider-row"><span>Títulos (Profissional e Base)</span><input type="range" min="0" max="10" value="5" id="w-titulos" /><strong id="v-titulos">5</strong></div>
-          <div class="slider-row"><span>Clássico Vovô</span><input type="range" min="0" max="10" value="5" id="w-classico" /><strong id="v-classico">5</strong></div>
-          <div class="slider-row"><span>Competições & Rankings</span><input type="range" min="0" max="10" value="5" id="w-competicoes" /><strong id="v-competicoes">5</strong></div>
-          <div class="slider-row"><span>Público, Torcida & Seleção</span><input type="range" min="0" max="10" value="5" id="w-publico" /><strong id="v-publico">5</strong></div>
+          <div class="slider-row"><span>Títulos (Profissional e Base)</span><input type="range" min="0" max="10" value="5" id="w-titulos" /><strong id="v-titulos">5 (25%)</strong></div>
+          <div class="slider-row"><span>Clássico Vovô</span><input type="range" min="0" max="10" value="5" id="w-classico" /><strong id="v-classico">5 (25%)</strong></div>
+          <div class="slider-row"><span>Competições & Rankings</span><input type="range" min="0" max="10" value="5" id="w-competicoes" /><strong id="v-competicoes">5 (25%)</strong></div>
+          <div class="slider-row"><span>Público, Torcida & Seleção</span><input type="range" min="0" max="10" value="5" id="w-publico" /><strong id="v-publico">5 (25%)</strong></div>
         </div>
 
         <div class="card">
@@ -996,17 +997,21 @@
         competicoes: +document.getElementById("w-competicoes").value,
         publico: +document.getElementById("w-publico").value
       };
-      Object.keys(weights).forEach(k => { document.getElementById("v-" + k).textContent = weights[k]; });
+
+      const totalW = Object.values(weights).reduce((a, b) => a + b, 0);
+      Object.keys(weights).forEach(k => {
+        const pct = totalW > 0 ? Math.round((weights[k] / totalW) * 100) : 0;
+        document.getElementById("v-" + k).textContent = `${weights[k]} (${pct}%)`;
+      });
 
       const pillarScores = {};
-      let weightedFlu = 0, totalW = 0;
+      let weightedFlu = 0;
 
       Object.keys(CAT_NAMES).forEach(cat => {
         const list = METRICS.filter(m => getPillar(m) === cat);
         const avgFlu = list.length ? list.reduce((acc, m) => acc + getShare(m)[0], 0) / list.length : 50;
         pillarScores[cat] = { flu: avgFlu, bota: 100 - avgFlu, count: list.length };
         weightedFlu += avgFlu * weights[cat];
-        totalW += weights[cat];
       });
 
       const finalFlu = totalW > 0 ? weightedFlu / totalW : 50;
@@ -1079,11 +1084,12 @@
       document.getElementById("pillarBreakdown").innerHTML = Object.keys(CAT_NAMES).map(cat => {
         const p = pillarScores[cat];
         const w = weights[cat];
+        const pct = totalW > 0 ? Math.round((w / totalW) * 100) : 0;
         return `
           <div class="stat-row">
             <div class="stat-header">
               <span class="val-flu ${p.flu > p.bota ? 'win' : ''}">${p.flu.toFixed(1)}</span>
-              <span class="stat-label">${CAT_NAMES[cat]} <span class="sub-tag">Peso ${w} • ${p.count} itens</span></span>
+              <span class="stat-label">${CAT_NAMES[cat]} <span class="sub-tag">Peso ${w} (${pct}%) • ${p.count} itens</span></span>
               <span class="val-bota ${p.bota > p.flu ? 'win' : ''}">${p.bota.toFixed(1)}</span>
             </div>
             <div class="mini-bar"><div class="f" style="width:${p.flu.toFixed(1)}%"></div><div class="b" style="width:${p.bota.toFixed(1)}%"></div></div>
