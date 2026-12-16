@@ -534,10 +534,11 @@
             <button type="button" class="years-toggle" id="formulaToggleBtn" aria-expanded="false">Ver fórmula do cálculo ▾</button>
             <div class="formula-box" id="formulaBox">
               <div><strong>1. Nota de cada quesito (0 a 100):</strong><br/>
-              • Maior é melhor: <span class="formula-code">Flu ÷ (Flu + Bota) × 100</span> (ex.: 4 × 3 = 57,1 a 42,9).<br/>
-              • Menor é melhor (rebaixamentos, Z4, dívida, rankings): usa o inverso proporcional <span class="formula-code">(1/Flu) ÷ (1/Flu + 1/Bota) × 100</span>.</div>
-              <div><strong>2. Nota de cada pilar:</strong> média simples de todos os quesitos pertencentes àquele pilar.</div>
-              <div><strong>3. Índice Ponderado Final:</strong> <span class="formula-code">∑(Nota do Pilar × Peso) ÷ ∑(Pesos)</span>. A soma dos dois clubes sempre fecha em 100.</div>
+              • <strong>Maior é melhor</strong> (ex.: Brasileirão — Flu 4 × 3 Bota): soma o total (<span class="formula-code">4 + 3 = 7</span>). Flu leva <span class="formula-code">4 ÷ 7 × 100 = 57,1</span> e Bota leva <span class="formula-code">42,9</span>.<br/>
+              • <strong>Menor é melhor</strong> (ex.: Rebaixamentos — Flu 2 × 4 Bota): inverte a proporção (<span class="formula-code">1/2 = 0,50</span> e <span class="formula-code">1/4 = 0,25</span>). Flu leva <span class="formula-code">0,50 ÷ 0,75 × 100 = 66,7</span> e Bota leva <span class="formula-code">33,3</span> (quem caiu metade das vezes ganha o dobro da nota).</div>
+              <div><strong>2. Nota de cada pilar:</strong> média simples das notas de todos os quesitos daquele pilar.</div>
+              <div><strong>3. Índice Ponderado Final:</strong> <span class="formula-code">∑(Nota do Pilar × Peso) ÷ ∑(Pesos)</span>.<br/>
+              • <strong>Exemplo (Equilibrado — peso 5 em cada pilar, soma 20):</strong> <span class="formula-code">(61,7×5 + 53,5×5 + 60,0×5 + 54,9×5) ÷ 20 = 57,5</span> para o Fluminense e <span class="formula-code">42,5</span> para o Botafogo. A soma dos dois clubes sempre fecha em <strong>100</strong>.</div>
             </div>
           </div>
         </div>
