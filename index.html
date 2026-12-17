@@ -1520,10 +1520,6 @@
         });
       });
 
-      ["w-titulos","w-classico","w-competicoes","w-publico"].forEach(id => {
-        document.getElementById(id).addEventListener("input", computeIndex);
-      });
-
       const PRESETS = {
         equilibrado: [5, 5, 5, 5],
         titulos: [10, 3, 4, 1],
@@ -1531,12 +1527,30 @@
         competicoes: [3, 2, 10, 2],
         torcida: [3, 2, 3, 10]
       };
+      const weightIds = ["w-titulos","w-classico","w-competicoes","w-publico"];
+
+      function syncPresetActive() {
+        const current = weightIds.map(id => +document.getElementById(id).value);
+        document.querySelectorAll("#presetGroup .pill").forEach(p => {
+          const vals = PRESETS[p.dataset.preset];
+          const match = vals && vals.every((v, i) => v === current[i]);
+          p.classList.toggle("active", Boolean(match));
+        });
+      }
+
+      weightIds.forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+          syncPresetActive();
+          computeIndex();
+        });
+      });
+
       document.querySelectorAll("#presetGroup .pill").forEach(p => {
         p.addEventListener("click", () => {
           document.querySelectorAll("#presetGroup .pill").forEach(x => x.classList.remove("active"));
           p.classList.add("active");
           const vals = PRESETS[p.dataset.preset];
-          ["w-titulos","w-classico","w-competicoes","w-publico"].forEach((id, i) => { document.getElementById(id).value = vals[i]; });
+          weightIds.forEach((id, i) => { document.getElementById(id).value = vals[i]; });
           computeIndex();
         });
       });
