@@ -214,6 +214,28 @@
     .tug-bota { background: linear-gradient(90deg, #9ca3af, var(--bota-accent)); transition: width 0.45s ease; }
     .tug-labels { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
 
+    .tabs-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin-bottom: 22px;
+      background: rgba(11, 14, 20, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs-wrap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 1px;
+      width: 46px;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(11, 14, 20, 0), rgba(11, 14, 20, 0.96) 82%);
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+    .tabs-wrap.at-end::after { opacity: 0; }
     .tabs {
       display: flex;
       flex-wrap: nowrap;
@@ -221,14 +243,7 @@
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       gap: 8px;
-      margin-bottom: 22px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(11, 14, 20, 0.94);
-      backdrop-filter: blur(10px);
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
+      padding: 10px 28px 10px 0;
     }
     .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
@@ -499,14 +514,16 @@
       </div>
     </header>
 
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="geral">Visão Geral & Índice</button>
-      <button class="tab-btn" data-tab="titulos">Títulos (Profissional e Base)</button>
-      <button class="tab-btn" data-tab="classico">Clássico Vovô</button>
-      <button class="tab-btn" data-tab="competicoes">Competições & Rankings</button>
-      <button class="tab-btn" data-tab="publico">Público, Torcida & Seleção</button>
-      <button class="tab-btn" data-tab="todos">Tabela Completa</button>
-    </nav>
+    <div class="tabs-wrap" id="tabsWrap">
+      <nav class="tabs" id="tabsBar" role="tablist">
+        <button class="tab-btn active" data-tab="geral">Visão Geral & Índice</button>
+        <button class="tab-btn" data-tab="titulos">Títulos (Profissional e Base)</button>
+        <button class="tab-btn" data-tab="classico">Clássico Vovô</button>
+        <button class="tab-btn" data-tab="competicoes">Competições & Rankings</button>
+        <button class="tab-btn" data-tab="publico">Público, Torcida & Seleção</button>
+        <button class="tab-btn" data-tab="todos">Tabela Completa</button>
+      </nav>
+    </div>
 
     <section id="tab-geral" class="panel active">
       <div class="grid-2">
@@ -538,7 +555,7 @@
               • <strong>Menor é melhor</strong> (ex.: Rebaixamentos — Flu 2 × 4 Bota): inverte a proporção (<span class="formula-code">1/2 = 0,50</span> e <span class="formula-code">1/4 = 0,25</span>). Flu leva <span class="formula-code">0,50 ÷ 0,75 × 100 = 66,7</span> e Bota leva <span class="formula-code">33,3</span> (quem caiu metade das vezes ganha o dobro da nota).</div>
               <div><strong>2. Nota de cada pilar:</strong> média simples das notas de todos os quesitos daquele pilar.</div>
               <div><strong>3. Índice Ponderado Final:</strong> <span class="formula-code">∑(Nota do Pilar × Peso) ÷ ∑(Pesos)</span>.<br/>
-              • <strong>Exemplo (Equilibrado — peso 5 em cada pilar, soma 20):</strong> <span class="formula-code">(61,7×5 + 53,5×5 + 60,0×5 + 54,9×5) ÷ 20 = 57,5</span> para o Fluminense e <span class="formula-code">42,5</span> para o Botafogo. A soma dos dois clubes sempre fecha em <strong>100</strong>.</div>
+              <span id="formulaExampleLive">• <strong>Cálculo atual:</strong> carregando...</span></div>
             </div>
           </div>
         </div>
@@ -1018,6 +1035,20 @@
       const finalFlu = totalW > 0 ? weightedFlu / totalW : 50;
       const finalBota = 100 - finalFlu;
 
+      const formulaLive = document.getElementById("formulaExampleLive");
+      if (formulaLive) {
+        if (totalW === 0) {
+          formulaLive.innerHTML = `• <strong>Cálculo atual:</strong> com todos os pesos zerados, o índice fica travado em <span class="formula-code">50,0</span> × <span class="formula-code">50,0</span>.`;
+        } else {
+          const terms = Object.keys(CAT_NAMES)
+            .map(cat => `${pillarScores[cat].flu.toFixed(1).replace(".", ",")}×${weights[cat]}`)
+            .join(" + ");
+          const fluStr = finalFlu.toFixed(1).replace(".", ",");
+          const botaStr = finalBota.toFixed(1).replace(".", ",");
+          formulaLive.innerHTML = `• <strong>Cálculo atual (soma dos pesos = ${totalW}):</strong> <span class="formula-code">(${terms}) ÷ ${totalW} = ${fluStr}</span> para o Fluminense e <span class="formula-code">${botaStr}</span> para o Botafogo. A soma dos dois clubes sempre fecha em <strong>100</strong>.`;
+        }
+      }
+
       let cFlu = 0, cBota = 0, cEmp = 0;
       METRICS.forEach(m => {
         const w = getWinner(m);
@@ -1413,7 +1444,22 @@
       }
     }
 
+    function updateTabsFade() {
+      const wrap = document.getElementById("tabsWrap");
+      const bar = document.getElementById("tabsBar");
+      if (!wrap || !bar) return;
+      const atEnd = bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 4;
+      wrap.classList.toggle("at-end", atEnd);
+    }
+
     function bindEvents() {
+      const tabsBar = document.getElementById("tabsBar");
+      if (tabsBar) {
+        tabsBar.addEventListener("scroll", updateTabsFade, { passive: true });
+        window.addEventListener("resize", updateTabsFade, { passive: true });
+        updateTabsFade();
+      }
+
       const guideBtn = document.getElementById("guideToggleBtn");
       const guideStrip = document.getElementById("guideStrip");
       if (guideBtn && guideStrip) {
@@ -1625,6 +1671,7 @@
         if (PUBLICO_SERIES.geral && PUBLICO_SERIES.geral.labels && PUBLICO_SERIES.geral.labels.length) renderPublicoChart("geral");
         renderAllTable();
         computeIndex();
+        updateTabsFade();
       } catch (err) {
         console.error(err);
         showError(`<strong>Erro ao carregar ou processar dados.json:</strong> ${err.message}`);
