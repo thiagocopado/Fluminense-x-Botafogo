@@ -648,51 +648,51 @@
       "id": "sula_part",
       "cat": "competicoes",
       "group": "sulamericana",
-      "label": "Participações na Sul-Americana (25/11/26)",
-      "flu": 11,
-      "bota": 10,
-      "yearsF": "2003, 2005, 2006, 2009, 2014, 2017, 2018, 2019, 2020, 2022, 2025",
-      "yearsB": "2006, 2007, 2008, 2009, 2011, 2012, 2018, 2019, 2023, 2026"
+      "label": "Participações (Sul-Americana + CONMEBOL)",
+      "flu": 14,
+      "bota": 12,
+      "yearsF": "1992 (CONMEBOL), 1993 (CONMEBOL), 1996 (CONMEBOL), 2003, 2005, 2006, 2009, 2014, 2017, 2018, 2019, 2020, 2022, 2025",
+      "yearsB": "1993 (CONMEBOL), 1994 (CONMEBOL), 2006, 2007, 2008, 2009, 2011, 2012, 2018, 2019, 2023, 2026"
     },
     {
       "id": "sula_8",
       "cat": "competicoes",
       "group": "sulamericana",
-      "label": "Oitavas da Sul-Americana",
-      "flu": 7,
-      "bota": 8,
-      "yearsF": "2005, 2006, 2009, 2017, 2018, 2019, 2025",
-      "yearsB": "2007, 2008, 2009, 2011, 2018, 2019, 2023, 2026"
+      "label": "Oitavas (Sul-Americana + CONMEBOL)",
+      "flu": 10,
+      "bota": 10,
+      "yearsF": "1992 (CONMEBOL), 1993 (CONMEBOL), 1996 (CONMEBOL), 2005, 2006, 2009, 2017, 2018, 2019, 2025",
+      "yearsB": "1993 (CONMEBOL), 1994 (CONMEBOL), 2007, 2008, 2009, 2011, 2018, 2019, 2023, 2026"
     },
     {
       "id": "sula_4",
       "cat": "competicoes",
       "group": "sulamericana",
-      "label": "Quartas da Sul-Americana",
+      "label": "Quartas (Sul-Americana + CONMEBOL)",
       "flu": 6,
-      "bota": 3,
+      "bota": 4,
       "yearsF": "2005, 2009, 2017, 2018, 2019, 2025",
-      "yearsB": "2008, 2009, 2023"
+      "yearsB": "1993 (CONMEBOL), 2008, 2009, 2023"
     },
     {
       "id": "sula_2",
       "cat": "competicoes",
       "group": "sulamericana",
-      "label": "Semifinais da Sul-Americana",
+      "label": "Semifinais (Sul-Americana + CONMEBOL)",
       "flu": 2,
-      "bota": 0,
+      "bota": 1,
       "yearsF": "2009, 2018",
-      "yearsB": "—"
+      "yearsB": "1993 (CONMEBOL)"
     },
     {
       "id": "sula_fin",
       "cat": "competicoes",
       "group": "sulamericana",
-      "label": "Finais da Sul-Americana",
+      "label": "Finais (Sul-Americana + CONMEBOL)",
       "flu": 1,
-      "bota": 0,
-      "noteF": "2009 (vice)",
-      "noteB": "—"
+      "bota": 1,
+      "yearsF": "2009 (vice)",
+      "yearsB": "1993 (CONMEBOL — campeão)"
     },
     {
       "id": "eur_vit",
