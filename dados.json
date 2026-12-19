@@ -254,9 +254,51 @@
       "id": "car_u20",
       "cat": "base",
       "group": "base",
-      "label": "Carioca Sub-20 (1920–2025)",
+      "label": "Carioca Sub-20 (1920–2026)",
       "flu": 19,
-      "bota": 15
+      "bota": 15,
+      "yearsF": "1947, 1948, 1949, 1950, 1951, 1955, 1968, 1970, 1975, 1976, 1988, 2002, 2003, 2004, 2008, 2012, 2013, 2021, 2022",
+      "yearsB": "1920, 1961, 1962, 1963, 1964, 1966, 1977, 1978, 1997, 1998, 2000, 2011, 2014, 2016, 2025"
+    },
+    {
+      "id": "bi_u20",
+      "cat": "base",
+      "group": "base",
+      "label": "Bi Cariocas Sub-20 Seguidos",
+      "flu": 3,
+      "bota": 2,
+      "noteF": "1975–76, 2012–13, 2021–22",
+      "noteB": "1977–78, 1997–98"
+    },
+    {
+      "id": "tri_u20",
+      "cat": "base",
+      "group": "base",
+      "label": "Tri Cariocas Sub-20 Seguidos",
+      "flu": 1,
+      "bota": 0,
+      "noteF": "2002–04",
+      "noteB": "—"
+    },
+    {
+      "id": "tetra_u20",
+      "cat": "base",
+      "group": "base",
+      "label": "Tetra Cariocas Sub-20 Seguidos",
+      "flu": 0,
+      "bota": 1,
+      "noteF": "—",
+      "noteB": "1961–64"
+    },
+    {
+      "id": "penta_u20",
+      "cat": "base",
+      "group": "base",
+      "label": "Penta Cariocas Sub-20 Seguidos",
+      "flu": 1,
+      "bota": 0,
+      "noteF": "1947–51",
+      "noteB": "—"
     },
     {
       "id": "tg_u20",
@@ -264,7 +306,9 @@
       "group": "base",
       "label": "Taça Guanabara Sub-20 (1998–2026)",
       "flu": 7,
-      "bota": 5
+      "bota": 5,
+      "yearsF": "2003, 2004, 2008, 2010, 2013, 2014, 2026",
+      "yearsB": "1999, 2000, 2001, 2011, 2016"
     },
     {
       "id": "tr_u20",
@@ -272,7 +316,9 @@
       "group": "base",
       "label": "Taça Rio Sub-20 (1998–2026)",
       "flu": 5,
-      "bota": 4
+      "bota": 4,
+      "yearsF": "2003, 2004, 2006, 2012, 2018",
+      "yearsB": "1998, 2000, 2014, 2020"
     },
     {
       "id": "br_u20",
@@ -280,15 +326,19 @@
       "group": "base",
       "label": "Brasileirão Sub-20 (2006–2026)",
       "flu": 1,
-      "bota": 1
+      "bota": 1,
+      "noteF": "2015",
+      "noteB": "2016"
     },
     {
       "id": "br_u17",
       "cat": "base",
       "group": "base",
-      "label": "Brasileirão Sub-17 (2013–2026)",
+      "label": "Brasileirão Sub-17 (2012–2026)",
       "flu": 2,
-      "bota": 1
+      "bota": 0,
+      "yearsF": "2020, 2024 (obs.: 2012 foi organizado pela FGF; desde 2019 pela CBF)",
+      "yearsB": "— (melhor campanha: 4º lugar em 2024)"
     },
     {
       "id": "cdb_u17",
@@ -296,7 +346,9 @@
       "group": "base",
       "label": "Copa do Brasil Sub-17 (2013–2026)",
       "flu": 1,
-      "bota": 0
+      "bota": 0,
+      "noteF": "2024",
+      "noteB": "—"
     },
     {
       "id": "cl_vit",
