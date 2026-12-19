@@ -532,7 +532,9 @@
       "group": "libertadores",
       "label": "Oitavas de Final da Libertadores (25/11/26)",
       "flu": 8,
-      "bota": 4
+      "bota": 4,
+      "yearsF": "2008, 2011, 2012, 2013, 2021, 2023, 2024, 2026",
+      "yearsB": "1996, 2017, 2024, 2025"
     },
     {
       "id": "lib_4",
@@ -540,7 +542,9 @@
       "group": "libertadores",
       "label": "Quartas de Final da Libertadores (25/11/26)",
       "flu": 7,
-      "bota": 2
+      "bota": 2,
+      "yearsF": "2008, 2012, 2013, 2021, 2023, 2024, 2026",
+      "yearsB": "2017, 2024"
     },
     {
       "id": "lib_2",
@@ -548,7 +552,11 @@
       "group": "libertadores",
       "label": "Semifinais da Libertadores (25/11/26)",
       "flu": 3,
-      "bota": 3
+      "bota": 3,
+      "noteF": "2008, 2023 e 2026 (mata-mata)",
+      "noteB": "1973 foi triangular semifinal (Colo-Colo e Cerro Porteño)",
+      "yearsF": "2008, 2023, 2026",
+      "yearsB": "1963 (mata-mata vs Santos), 1973 (triangular semifinal com Colo-Colo e Cerro Porteño — 3º lugar), 2024 (mata-mata vs Peñarol)"
     },
     {
       "id": "lib_fin",
@@ -600,7 +608,9 @@
       "group": "copas",
       "label": "Oitavas da Copa do Brasil (25/11/26)",
       "flu": 23,
-      "bota": 21
+      "bota": 21,
+      "noteF": "76,7% (30 participações)",
+      "noteB": "63,6% (33 participações)"
     },
     {
       "id": "cdb_4",
@@ -608,7 +618,11 @@
       "group": "copas",
       "label": "Quartas da Copa do Brasil (25/11/26)",
       "flu": 12,
-      "bota": 9
+      "bota": 9,
+      "noteF": "40,0% (30 participações)",
+      "noteB": "27,3% (33 participações)",
+      "yearsF": "1992, 2000, 2002, 2005, 2006, 2007, 2009, 2010, 2015, 2021, 2022, 2025",
+      "yearsB": "1991, 1999, 2000, 2007, 2008, 2013, 2014, 2017, 2025"
     },
     {
       "id": "cdb_2",
@@ -616,7 +630,11 @@
       "group": "copas",
       "label": "Semifinais da Copa do Brasil (25/11/26)",
       "flu": 7,
-      "bota": 4
+      "bota": 4,
+      "noteF": "23,3% (30 participações)",
+      "noteB": "12,1% (33 participações)",
+      "yearsF": "1992, 2005, 2006, 2007, 2015, 2022, 2025",
+      "yearsB": "1999, 2007, 2008, 2017"
     },
     {
       "id": "cdb_fin",
@@ -625,24 +643,28 @@
       "label": "Finais da Copa do Brasil",
       "flu": 3,
       "bota": 1,
-      "noteF": "1992, 2005, 2007",
-      "noteB": "1999"
+      "noteF": "10,0% (30 participações) • 1992, 2005, 2007",
+      "noteB": "3,0% (33 participações) • 1999"
     },
     {
       "id": "sula_part",
       "cat": "competicoes",
       "group": "copas",
       "label": "Participações na Sul-Americana (25/11/26)",
-      "flu": 12,
-      "bota": 10
+      "flu": 11,
+      "bota": 10,
+      "yearsF": "2003, 2005, 2006, 2009, 2014, 2017, 2018, 2019, 2020, 2022, 2025",
+      "yearsB": "2006, 2007, 2008, 2009, 2011, 2012, 2018, 2019, 2023, 2026"
     },
     {
       "id": "sula_8",
       "cat": "competicoes",
       "group": "copas",
       "label": "Oitavas da Sul-Americana",
-      "flu": 6,
-      "bota": 7
+      "flu": 7,
+      "bota": 8,
+      "yearsF": "2005, 2006, 2009, 2017, 2018, 2019, 2025",
+      "yearsB": "2007, 2008, 2009, 2011, 2018, 2019, 2023, 2026"
     },
     {
       "id": "eur_vit",
