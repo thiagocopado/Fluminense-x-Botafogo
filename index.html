@@ -168,21 +168,27 @@
     .summary-drawer.open { display: block; }
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 10px;
       margin-bottom: 14px;
     }
-    @media (max-width: 720px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 440px) { .summary-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 340px) { .summary-grid { grid-template-columns: 1fr; } }
     .summary-item {
       background: rgba(255,255,255,0.03);
       border: 1px solid rgba(255,255,255,0.07);
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 10px 11px;
       font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
     }
-    .summary-item-lbl { color: var(--muted); font-size: 0.72rem; margin-bottom: 2px; }
-    .summary-item-val { font-weight: 800; font-size: 0.9rem; color: var(--text); }
+    .summary-item-lbl { color: var(--muted); font-size: 0.72rem; line-height: 1.25; }
+    .summary-item-val { font-weight: 800; font-size: 0.92rem; color: var(--text); }
+    .summary-item-adv { font-size: 0.7rem; font-weight: 700; color: var(--muted); }
+    .summary-item-adv.flu { color: #ff7b92; }
+    .summary-item-adv.bota { color: #f5d873; }
     .summary-actions {
       display: flex;
       flex-wrap: wrap;
@@ -272,12 +278,6 @@
     .card h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .card-desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
     .sub-tag { font-size: 0.72rem; color: var(--muted); font-weight: 500; background: var(--surface-2); padding: 3px 9px; border-radius: 999px; }
-
-    .chart-divider {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 22px 0 18px;
-    }
 
     .rule-hint {
       font-size: 0.72rem; color: #cbd5e1; background: rgba(255,255,255,0.04);
@@ -663,26 +663,33 @@
         </div>
         <div class="card">
           <h2>Copa Libertadores <span class="sub-tag">CONMEBOL</span></h2>
-          <p class="card-desc">Partidas, vitórias (gerais e fora de casa) e gols marcados na principal competição continental.</p>
+          <p class="card-desc">Partidas, vitórias (gerais e fora de casa), gols e mata-mata na principal competição continental.</p>
           <div id="sec-libertadores"></div>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <h2>Copa do Brasil & Sul-Americana <span class="sub-tag">Mata-mata</span></h2>
-          <p class="card-desc">Histórico na Copa do Brasil, participações/oitavas na Sul-Americana e duelos contra europeus.</p>
+          <h2>Copa do Brasil <span class="sub-tag">CBF</span></h2>
+          <p class="card-desc">Participações, jogos, vitórias, gols e aproveitamento por fase no principal mata-mata nacional.</p>
           <div id="sec-copas"></div>
         </div>
+        <div class="card">
+          <h2>Copa Sul-Americana <span class="sub-tag">CONMEBOL</span></h2>
+          <p class="card-desc">Participações e campanhas até oitavas, quartas, semifinais e finais na competição (desde 2002).</p>
+          <div id="sec-sulamericana"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
         <div class="card">
           <h2>Evolução no Ranking CONMEBOL (2022–2027) <span class="sub-tag">Menor posição = melhor</span></h2>
           <p class="card-desc">Quanto mais alto no gráfico, melhor a colocação do clube. Toque em qualquer ano para ver os detalhes.</p>
           <div class="chart-legend"><span><i class="dot flu"></i> Fluminense</span><span><i class="dot bota"></i> Botafogo</span></div>
           <div class="chart-box" id="chartConmebol"></div>
           <div class="chart-detail" id="conmebolDetail"></div>
-
-          <hr class="chart-divider" />
-
+        </div>
+        <div class="card">
           <h2>Evolução no Ranking CBF (2022–2027) <span class="sub-tag">Menor posição = melhor</span></h2>
           <p class="card-desc">Ranking Nacional de Clubes da CBF nos últimos anos. Toque em qualquer ano para comparar.</p>
           <div class="chart-legend"><span><i class="dot flu"></i> Fluminense</span><span><i class="dot bota"></i> Botafogo</span></div>
@@ -693,6 +700,7 @@
 
       <div class="card">
         <h2>Maiores Goleadas por Competição & Jogos contra Europeus</h2>
+        <div id="sec-europeus" style="margin-bottom:14px;"></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Torneio / Critério</th><th>Fluminense</th><th>Botafogo</th></tr></thead>
@@ -785,6 +793,7 @@
     let lastCorteLabel = "—";
     let lastAtualizacaoLabel = "—";
     let lastIndexSnapshot = { flu: 50, bota: 50, cFlu: 0, cBota: 0, cEmp: 0, status: "" };
+    let lastSummaryRows = [];
 
     const SITE_URL = "https://thiagocopado.github.io/Fluminense-x-Botafogo/";
 
@@ -798,7 +807,7 @@
     function getPillar(m) {
       if (m.group === "titulos-nac" || m.group === "titulos-est" || m.group === "base") return "titulos";
       if (m.group === "classico") return "classico";
-      if (m.group === "brasileirao" || m.group === "libertadores" || m.group === "copas" || m.group === "rankings-cbf") return "competicoes";
+      if (m.group === "brasileirao" || m.group === "libertadores" || m.group === "copas" || m.group === "sulamericana" || m.group === "europeus" || m.group === "rankings-cbf") return "competicoes";
       if (m.group === "recordes-pub" || m.group === "torcida") return "publico";
       return m.cat === "base" ? "titulos" : (m.cat || "competicoes");
     }
@@ -906,6 +915,113 @@
       const total = m.flu + m.bota;
       const f = (m.flu / total) * 100;
       return [f, 100 - f];
+    }
+
+    function buildSummaryHighlights() {
+      const mBr = getMetricById("br");
+      const mLib = getMetricById("lib");
+      const mCdb = getMetricById("cdb") || METRICS.find(m => m.group === "titulos-nac" && /copa do brasil/i.test(m.label));
+      const mCar = getMetricById("carioca");
+      const gCl = CLASSICO_RECORTES && CLASSICO_RECORTES.geral ? CLASSICO_RECORTES.geral : null;
+      const mPts = getMetricById("pts_pc");
+      const mReb = getMetricById("reb");
+      const mCbf = getMetricById("rk_cbf26") || getMetricById("rk_cbf25");
+      const mSel = METRICS.find(m => m.group === "torcida" && /copa.*mundo|seleção/i.test(m.label));
+
+      const decFlu = DECISOES.filter(d => d.win === "Fluminense").length;
+      const decBota = DECISOES.filter(d => d.win === "Botafogo").length;
+
+      function makeCard(lbl, fluTxt, botaTxt, w, advText, waLine, valHtmlOverride) {
+        return {
+          lbl,
+          fluTxt,
+          botaTxt,
+          w,
+          advText,
+          waLine,
+          valHtml: valHtmlOverride || `<span class="flu-color">${fluTxt}</span> x <span class="bota-color">${botaTxt}</span>`
+        };
+      }
+
+      const items = [];
+
+      if (mBr) {
+        const w = getWinner(mBr);
+        const diff = Math.abs(mBr.flu - mBr.bota);
+        const adv = w === "emp" ? "Empate" : `+${diff} ${w === "flu" ? "Flu" : "Bota"}`;
+        items.push(makeCard("Brasileirão", `${mBr.flu}`, `${mBr.bota}`, w, adv, `🏆 Brasileirão: Flu ${mBr.flu} x ${mBr.bota} Bota`));
+      }
+      if (mLib) {
+        const w = getWinner(mLib);
+        const diff = Math.abs(mLib.flu - mLib.bota);
+        const adv = w === "emp" ? "Empate" : `+${diff} ${w === "flu" ? "Flu" : "Bota"}`;
+        items.push(makeCard("Libertadores", `${mLib.flu}`, `${mLib.bota}`, w, adv, `🌎 Libertadores: Flu ${mLib.flu} x ${mLib.bota} Bota`));
+      }
+      if (mCdb) {
+        const w = getWinner(mCdb);
+        const diff = Math.abs(mCdb.flu - mCdb.bota);
+        const adv = w === "emp" ? "Empate" : `+${diff} ${w === "flu" ? "Flu" : "Bota"}`;
+        items.push(makeCard("Copa do Brasil", `${mCdb.flu}`, `${mCdb.bota}`, w, adv, `🏅 Copa do Brasil: Flu ${mCdb.flu} x ${mCdb.bota} Bota`));
+      }
+      if (mCar) {
+        const w = getWinner(mCar);
+        const diff = Math.abs(mCar.flu - mCar.bota);
+        const adv = w === "emp" ? "Empate" : `+${diff} ${w === "flu" ? "Flu" : "Bota"}`;
+        items.push(makeCard("Campeonato Carioca", `${mCar.flu}`, `${mCar.bota}`, w, adv, `🥇 Carioca: Flu ${mCar.flu} x ${mCar.bota} Bota`));
+      }
+      if (gCl) {
+        const w = gCl.flu === gCl.bota ? "emp" : (gCl.flu > gCl.bota ? "flu" : "bota");
+        const diff = Math.abs(gCl.flu - gCl.bota);
+        const adv = w === "emp" ? `${gCl.emp}E` : `+${diff}V ${w === "flu" ? "Flu" : "Bota"} • ${gCl.emp}E`;
+        items.push(makeCard(
+          "Clássico Vovô",
+          `${gCl.flu}V`,
+          `${gCl.bota}V`,
+          w,
+          adv,
+          `⚔️ Clássico Vovô: Flu ${gCl.flu}V x ${gCl.bota}V Bota (${gCl.emp}E em ${gCl.jogos}J)`,
+          `<span class="flu-color">${gCl.flu}V</span> • <span class="bota-color">${gCl.bota}V</span>`
+        ));
+      }
+      if (DECISOES.length) {
+        const w = decFlu === decBota ? "emp" : (decFlu > decBota ? "flu" : "bota");
+        const diff = Math.abs(decFlu - decBota);
+        const adv = w === "emp" ? "Empate" : `+${diff} ${w === "flu" ? "Flu" : "Bota"}`;
+        items.push(makeCard("Decisões Diretas", `${decFlu}`, `${decBota}`, w, adv, `🎯 Decisões Diretas: Flu ${decFlu} x ${decBota} Bota`));
+      }
+      if (mPts) {
+        const w = getWinner(mPts);
+        const diff = Math.abs(mPts.flu - mPts.bota).toLocaleString("pt-BR");
+        const adv = w === "emp" ? "Empate" : `+${diff} pts ${w === "flu" ? "Flu" : "Bota"}`;
+        items.push(makeCard("Pontos Corridos (2003+)", mPts.flu.toLocaleString("pt-BR"), mPts.bota.toLocaleString("pt-BR"), w, adv, `📈 Pontos Corridos: Flu ${mPts.flu.toLocaleString("pt-BR")} x ${mPts.bota.toLocaleString("pt-BR")} Bota`));
+      }
+      if (mReb) {
+        const w = getWinner(mReb);
+        const diff = Math.abs(mReb.flu - mReb.bota);
+        const adv = w === "emp" ? "Empate" : `${diff} a menos (${w === "flu" ? "Flu" : "Bota"})`;
+        items.push(makeCard("Rebaixamentos", `${mReb.flu}`, `${mReb.bota}`, w, adv, `⬇️ Rebaixamentos: Flu ${mReb.flu} x ${mReb.bota} Bota`));
+      }
+      if (mCbf) {
+        const w = getWinner(mCbf);
+        const diff = Math.abs(mCbf.flu - mCbf.bota);
+        const adv = w === "emp" ? "Empate" : `+${diff} pos. ${w === "flu" ? "Flu" : "Bota"}`;
+        items.push(makeCard("Ranking CBF", `${mCbf.flu}º`, `${mCbf.bota}º`, w, adv, `📊 Ranking CBF: Flu ${mCbf.flu}º x ${mCbf.bota}º Bota`));
+      } else if (CBF_SERIES && CBF_SERIES.labels && CBF_SERIES.labels.length) {
+        const idx = CBF_SERIES.labels.length - 1;
+        const f = CBF_SERIES.flu[idx], b = CBF_SERIES.bota[idx];
+        const w = f === b ? "emp" : (f < b ? "flu" : "bota");
+        const diff = Math.abs(f - b);
+        const adv = w === "emp" ? "Empate" : `+${diff} pos. ${w === "flu" ? "Flu" : "Bota"}`;
+        items.push(makeCard(`Ranking CBF (${CBF_SERIES.labels[idx]})`, `${f}º`, `${b}º`, w, adv, `📊 Ranking CBF (${CBF_SERIES.labels[idx]}): Flu ${f}º x ${b}º Bota`));
+      }
+      if (mSel) {
+        const w = getWinner(mSel);
+        const diff = Math.abs(mSel.flu - mSel.bota);
+        const adv = w === "emp" ? "Empate" : `+${diff} ${w === "flu" ? "Flu" : "Bota"}`;
+        items.push(makeCard("Seleção em Copas", `${mSel.flu}`, `${mSel.bota}`, w, adv, `🇧🇷 Seleção em Copas: Flu ${mSel.flu} x ${mSel.bota} Bota`));
+      }
+
+      return items.slice(0, 10);
     }
 
     function renderGroup(groupName, containerId) {
@@ -1075,26 +1191,14 @@
 
       lastIndexSnapshot = { flu: finalFlu, bota: finalBota, cFlu, cBota, cEmp, status };
 
-      const mBr = getMetricById("br");
-      const mLib = getMetricById("lib");
-      const mCar = getMetricById("carioca");
-      const mPts = getMetricById("pts_pc");
-      const mReb = getMetricById("reb");
-      const gClassico = CLASSICO_RECORTES && CLASSICO_RECORTES.geral ? CLASSICO_RECORTES.geral : null;
-
-      const summaryCards = [
-        mBr ? { lbl: "Brasileirão", val: `<span class="flu-color">Flu ${mBr.flu}</span> x <span class="bota-color">${mBr.bota} Bota</span>` } : null,
-        mLib ? { lbl: "Libertadores", val: `<span class="flu-color">Flu ${mLib.flu}</span> x <span class="bota-color">${mLib.bota} Bota</span>` } : null,
-        mCar ? { lbl: "Campeonato Carioca", val: `<span class="flu-color">Flu ${mCar.flu}</span> x <span class="bota-color">${mCar.bota} Bota</span>` } : null,
-        gClassico ? { lbl: "Clássico Vovô", val: `<span class="flu-color">${gClassico.flu}V</span> • ${gClassico.emp}E • <span class="bota-color">${gClassico.bota}V</span>` } : null,
-        mPts ? { lbl: "Pontos Corridos (2003+)", val: `<span class="flu-color">${mPts.flu.toLocaleString("pt-BR")}</span> x <span class="bota-color">${mPts.bota.toLocaleString("pt-BR")}</span>` } : null,
-        mReb ? { lbl: "Rebaixamentos", val: `<span class="flu-color">Flu ${mReb.flu}</span> x <span class="bota-color">${mReb.bota} Bota</span>` } : null
-      ].filter(Boolean);
+      const summaryCards = buildSummaryHighlights();
+      lastSummaryRows = summaryCards;
 
       document.getElementById("quickSummaryBox").innerHTML = summaryCards.map(c => `
         <div class="summary-item">
           <div class="summary-item-lbl">${c.lbl}</div>
-          <div class="summary-item-val">${c.val}</div>
+          <div class="summary-item-val">${c.valHtml}</div>
+          <div class="summary-item-adv ${c.w === 'flu' ? 'flu' : c.w === 'bota' ? 'bota' : ''}">${c.advText}</div>
         </div>
       `).join("");
 
@@ -1102,16 +1206,12 @@
         `🇭🇺 Fluminense x Botafogo ⭐ — Resumo do Clássico Vovô`,
         `📊 Índice Ponderado: Flu ${finalFlu.toFixed(1)} x ${finalBota.toFixed(1)} Bota (${status})`,
         `✅ Quesitos vencidos: Flu ${cFlu} x ${cBota} Bota (${cEmp} empates)`,
-        mBr ? `🏆 Brasileirão: Flu ${mBr.flu} x ${mBr.bota} Bota` : "",
-        mLib ? `🌎 Libertadores: Flu ${mLib.flu} x ${mLib.bota} Bota` : "",
-        mCar ? `🏅 Carioca: Flu ${mCar.flu} x ${mCar.bota} Bota` : "",
-        gClassico ? `⚔️ Clássico Vovô: Flu ${gClassico.flu}V x ${gClassico.bota}V Bota (${gClassico.emp}E em ${gClassico.jogos}J)` : "",
-        mPts ? `📈 Pontos Corridos: Flu ${mPts.flu.toLocaleString("pt-BR")} x ${mPts.bota.toLocaleString("pt-BR")} Bota` : "",
-        mReb ? `⬇️ Rebaixamentos: Flu ${mReb.flu} x ${mReb.bota} Bota` : "",
+        ``,
+        ...summaryCards.map(c => c.waLine),
         ``,
         `🔗 Painel completo: ${SITE_URL}`,
         `(Atualizado em ${lastAtualizacaoLabel})`
-      ].filter(line => line !== "").join("\n");
+      ].join("\n");
 
       document.getElementById("pillarBreakdown").innerHTML = Object.keys(CAT_NAMES).map(cat => {
         const p = pillarScores[cat];
@@ -1149,81 +1249,86 @@
       ctx.fillStyle = "#93a1b8";
       ctx.font = "700 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`CLÁSSICO VOVÔ • ATUALIZADO EM ${lastAtualizacaoLabel.toUpperCase()}`, 540, 118);
+      ctx.fillText(`CLÁSSICO VOVÔ • ATUALIZADO EM ${lastAtualizacaoLabel.toUpperCase()}`, 540, 114);
 
       ctx.fillStyle = "#eef2f7";
       ctx.font = "900 58px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-      ctx.fillText("FLUMINENSE  x  BOTAFOGO", 540, 195);
+      ctx.fillText("FLUMINENSE  x  BOTAFOGO", 540, 188);
 
       ctx.fillStyle = "rgba(19,24,34,0.92)";
-      ctx.fillRect(88, 240, 904, 240);
+      ctx.fillRect(88, 228, 904, 224);
       ctx.strokeStyle = "#2b364d";
       ctx.lineWidth = 2;
-      ctx.strokeRect(88, 240, 904, 240);
+      ctx.strokeRect(88, 228, 904, 224);
 
       ctx.textAlign = "left";
       ctx.fillStyle = "#ff5c77";
-      ctx.font = "900 84px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-      ctx.fillText(lastIndexSnapshot.flu.toFixed(1), 130, 365);
+      ctx.font = "900 82px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText(lastIndexSnapshot.flu.toFixed(1), 128, 348);
       ctx.fillStyle = "#93a1b8";
-      ctx.font = "600 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-      ctx.fillText(`${lastIndexSnapshot.cFlu} quesitos vencidos`, 130, 415);
+      ctx.font = "600 23px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText(`${lastIndexSnapshot.cFlu} quesitos vencidos`, 128, 396);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#f3d266";
-      ctx.font = "900 84px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-      ctx.fillText(lastIndexSnapshot.bota.toFixed(1), 950, 365);
+      ctx.font = "900 82px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText(lastIndexSnapshot.bota.toFixed(1), 952, 348);
       ctx.fillStyle = "#93a1b8";
-      ctx.font = "600 24px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-      ctx.fillText(`${lastIndexSnapshot.cBota} quesitos vencidos`, 950, 415);
+      ctx.font = "600 23px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText(`${lastIndexSnapshot.cBota} quesitos vencidos`, 952, 396);
 
       ctx.textAlign = "center";
       ctx.fillStyle = "#eef2f7";
       ctx.font = "800 26px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-      ctx.fillText("ÍNDICE PONDERADO", 540, 335);
+      ctx.fillText("ÍNDICE PONDERADO", 540, 322);
       ctx.fillStyle = "#93a1b8";
       ctx.font = "600 22px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-      ctx.fillText(lastIndexSnapshot.status, 540, 375);
+      ctx.fillText(lastIndexSnapshot.status, 540, 360);
 
-      const mBr = getMetricById("br");
-      const mLib = getMetricById("lib");
-      const mCar = getMetricById("carioca");
-      const mPts = getMetricById("pts_pc");
-      const mReb = getMetricById("reb");
-      const gCl = CLASSICO_RECORTES && CLASSICO_RECORTES.geral ? CLASSICO_RECORTES.geral : null;
+      const rows = lastSummaryRows.slice(0, 10);
+      const startX = 88;
+      const startY = 492;
+      const colW = 440;
+      const gapX = 24;
+      const rowH = 128;
+      const gapY = 18;
 
-      const rows = [
-        mBr ? ["Brasileirão", `${mBr.flu}`, `${mBr.bota}`] : null,
-        mLib ? ["Libertadores", `${mLib.flu}`, `${mLib.bota}`] : null,
-        mCar ? ["Campeonato Carioca", `${mCar.flu}`, `${mCar.bota}`] : null,
-        gCl ? ["Clássico Vovô (Vitórias)", `${gCl.flu}V`, `${gCl.bota}V`] : null,
-        mPts ? ["Pontos Corridos (2003+)", mPts.flu.toLocaleString("pt-BR"), mPts.bota.toLocaleString("pt-BR")] : null,
-        mReb ? ["Rebaixamentos", `${mReb.flu}`, `${mReb.bota}`] : null
-      ].filter(Boolean);
+      rows.forEach((item, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const x = startX + col * (colW + gapX);
+        const y = startY + row * (rowH + gapY);
 
-      let y = 550;
-      rows.forEach(([label, vf, vb]) => {
-        ctx.fillStyle = "rgba(26,33,48,0.75)";
-        ctx.fillRect(88, y, 904, 92);
+        ctx.fillStyle = "rgba(26,33,48,0.82)";
+        ctx.fillRect(x, y, colW, rowH);
         ctx.strokeStyle = "#252f42";
-        ctx.strokeRect(88, y, 904, 92);
-
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#ff6b84";
-        ctx.font = "900 38px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-        ctx.fillText(vf, 126, y + 60);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, colW, rowH);
 
         ctx.textAlign = "center";
-        ctx.fillStyle = "#eef2f7";
-        ctx.font = "700 28px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-        ctx.fillText(label, 540, y + 56);
+        ctx.fillStyle = "#93a1b8";
+        ctx.font = "700 21px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText(item.lbl, x + colW / 2, y + 34);
 
+        ctx.font = "900 34px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
         ctx.textAlign = "right";
-        ctx.fillStyle = "#f3d266";
-        ctx.font = "900 38px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-        ctx.fillText(vb, 954, y + 60);
+        ctx.fillStyle = "#ff6b84";
+        ctx.fillText(item.fluTxt, x + colW / 2 - 22, y + 80);
 
-        y += 110;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#93a1b8";
+        ctx.font = "700 26px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText("x", x + colW / 2, y + 78);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#f3d266";
+        ctx.font = "900 34px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText(item.botaTxt, x + colW / 2 + 22, y + 80);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = item.w === "flu" ? "#ff7b92" : item.w === "bota" ? "#f5d873" : "#93a1b8";
+        ctx.font = "700 18px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText(item.advText, x + colW / 2, y + 111);
       });
 
       ctx.textAlign = "center";
@@ -1669,6 +1774,8 @@
         renderGroup("brasileirao", "sec-brasileirao");
         renderGroup("libertadores", "sec-libertadores");
         renderGroup("copas", "sec-copas");
+        renderGroup("sulamericana", "sec-sulamericana");
+        renderGroup("europeus", "sec-europeus");
         renderGroup("recordes-pub", "sec-recordes-pub");
         renderGroup("torcida", "sec-torcida");
 
