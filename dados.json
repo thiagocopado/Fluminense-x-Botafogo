@@ -553,10 +553,8 @@
       "label": "Semifinais da Libertadores (25/11/26)",
       "flu": 3,
       "bota": 3,
-      "noteF": "2008, 2023 e 2026 (mata-mata)",
-      "noteB": "1973 foi triangular semifinal (Colo-Colo e Cerro Porteño)",
       "yearsF": "2008, 2023, 2026",
-      "yearsB": "1963 (mata-mata vs Santos), 1973 (triangular semifinal com Colo-Colo e Cerro Porteño — 3º lugar), 2024 (mata-mata vs Peñarol)"
+      "yearsB": "1963, 1973 (triangular semifinal), 2024"
     },
     {
       "id": "lib_fin",
@@ -649,7 +647,7 @@
     {
       "id": "sula_part",
       "cat": "competicoes",
-      "group": "copas",
+      "group": "sulamericana",
       "label": "Participações na Sul-Americana (25/11/26)",
       "flu": 11,
       "bota": 10,
@@ -659,7 +657,7 @@
     {
       "id": "sula_8",
       "cat": "competicoes",
-      "group": "copas",
+      "group": "sulamericana",
       "label": "Oitavas da Sul-Americana",
       "flu": 7,
       "bota": 8,
@@ -667,9 +665,39 @@
       "yearsB": "2007, 2008, 2009, 2011, 2018, 2019, 2023, 2026"
     },
     {
+      "id": "sula_4",
+      "cat": "competicoes",
+      "group": "sulamericana",
+      "label": "Quartas da Sul-Americana",
+      "flu": 6,
+      "bota": 3,
+      "yearsF": "2005, 2009, 2017, 2018, 2019, 2025",
+      "yearsB": "2008, 2009, 2023"
+    },
+    {
+      "id": "sula_2",
+      "cat": "competicoes",
+      "group": "sulamericana",
+      "label": "Semifinais da Sul-Americana",
+      "flu": 2,
+      "bota": 0,
+      "yearsF": "2009, 2018",
+      "yearsB": "—"
+    },
+    {
+      "id": "sula_fin",
+      "cat": "competicoes",
+      "group": "sulamericana",
+      "label": "Finais da Sul-Americana",
+      "flu": 1,
+      "bota": 0,
+      "noteF": "2009 (vice)",
+      "noteB": "—"
+    },
+    {
       "id": "eur_vit",
       "cat": "competicoes",
-      "group": "copas",
+      "group": "europeus",
       "label": "Vitórias contra Europeus",
       "flu": 84,
       "bota": 82,
