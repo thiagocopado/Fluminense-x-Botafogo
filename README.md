@@ -4,7 +4,7 @@
 
 ## 📖 Sobre o projeto
 
-Este projeto é um levantamento histórico e estatístico do **Clássico Vovô** (Fluminense x Botafogo), desenvolvido e mantido por mim (**Thiago Copado**).
+Este projeto é um levantamento histórico e estatístico do **Clássico Vovô** (Fluminense x Botafogo), desenvolvido e atualizado por mim (**Thiago Copado**).
 
 A base de dados vem sendo construída e compilada **desde 2019**, reunindo números de diversas fontes esportivas, veículos de imprensa, arquivos históricos e registros oficiais — todos conferidos e cruzados manualmente ao longo do tempo. O projeto segue em **atualização contínua**, acompanhando novas temporadas, marcas e competições.
 
