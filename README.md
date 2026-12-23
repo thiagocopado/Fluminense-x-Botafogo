@@ -1,4 +1,4 @@
-# Fluminense-x-Botafogo # 🇭🇺 Fluminense x Botafogo ⭐ — Painel Comparativo do Clássico Vovô
+# Fluminense-x-Botafogo # ⭐ — Painel Comparativo do Clássico Vovô
 
 🔗 **Acesse o painel ao vivo:** [thiagocopado.github.io/Fluminense-x-Botafogo](https://thiagocopado.github.io/Fluminense-x-Botafogo/)
 
