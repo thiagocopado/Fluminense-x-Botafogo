@@ -10,9 +10,18 @@ DATA_FILE = "dados.json"
 LEAGUES = [
     ("bra.1", "brasileirao"),
     ("conmebol.libertadores", "libertadores"),
+    ("conmebol.sudamericana", "sulamericana"),
     ("bra.copa_do_brazil", "copa_do_brasil"),
     ("bra.camp.carioca", "carioca"),
 ]
+
+COMP_LABELS = {
+    "brasileirao": "Brasileirão",
+    "libertadores": "Libertadores",
+    "sulamericana": "Sul-Americana",
+    "copa_do_brasil": "Copa do Brasil",
+    "carioca": "Carioca",
+}
 
 BRT = timezone(timedelta(hours=-3))
 
@@ -203,6 +212,28 @@ def process_classico(dados, match):
         update_classico_bucket(rec["maracana"], gf, gb)
     elif "nilton santos" in venue or "engenh" in venue:
         update_classico_bucket(rec["engenhao"], gf, gb)
+
+    dt_brt = match["dt"].astimezone(BRT)
+    data_str = dt_brt.strftime("%d/%m/%Y")
+    comp_nome = COMP_LABELS.get(match["comp_type"], match["comp_type"].title())
+    comp_str = f"{comp_nome} {dt_brt.year}"
+
+    home_label = "Fluminense" if match["home_club"] == "flu" else "Botafogo"
+    away_label = "Botafogo" if match["home_club"] == "flu" else "Fluminense"
+    placar_str = f'{home_label} {match["home_goals"]} x {match["away_goals"]} {away_label}'
+
+    win_str = "flu" if gf > gb else ("bota" if gb > gf else "emp")
+    novo_item = {
+        "data": data_str,
+        "comp": comp_str,
+        "placar": placar_str,
+        "win": win_str,
+    }
+
+    lista = dados.setdefault("ultimos_classicos", [])
+    if not any(x.get("data") == data_str and x.get("placar") == placar_str for x in lista):
+        lista.insert(0, novo_item)
+        dados["ultimos_classicos"] = lista[:5]
 
 
 def build_dates(start_dt, end_dt):
