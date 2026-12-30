@@ -1,4 +1,4 @@
-# Fluminense-x-Botafogo ⭐ — Painel Comparativo do Clássico Vovô
+# 🇭🇺 Fluminense x Botafogo ⭐ — Painel Comparativo do Clássico Vovô
 
 🔗 **Acesse o painel ao vivo:** [thiagocopado.github.io/Fluminense-x-Botafogo](https://thiagocopado.github.io/Fluminense-x-Botafogo/)
 
@@ -6,7 +6,7 @@
 
 Este projeto é um levantamento histórico e estatístico do **Clássico Vovô** (Fluminense x Botafogo), desenvolvido e atualizado por mim (**Thiago Copado**).
 
-A base de dados vem sendo construída e compilada **desde 2019**, reunindo números de diversas fontes esportivas, veículos de imprensa, arquivos históricos e registros oficiais — todos conferidos e cruzados manualmente ao longo do tempo. O projeto segue em **atualização contínua** por mim com o auxílio da **API da ESPN**, acompanhando novas temporadas, marcas e competições..
+A base de dados vem sendo construída e compilada **desde 2019**, reunindo números de diversas fontes esportivas, veículos de imprensa, arquivos históricos e registros oficiais — todos conferidos e cruzados manualmente ao longo do tempo. O projeto segue em **atualização contínua**, mantido por mim com o auxílio da **API da ESPN**, acompanhando novas temporadas, marcas e competições.
 
 ---
 
