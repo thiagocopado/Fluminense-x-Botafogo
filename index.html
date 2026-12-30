@@ -79,6 +79,7 @@
       flex-shrink: 0;
     }
     .stat-label .auto-dot { margin-left: 5px; margin-bottom: 2px; }
+    .card h2 .auto-dot { margin-left: 6px; margin-bottom: 2px; }
 
     .guide-strip {
       display: none; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;
@@ -471,7 +472,7 @@
         </div>
         <div class="guide-box">
           <strong>3. Automático x Manual</strong>
-          Quesitos com ponto verde (<span class="auto-dot"></span>) somam jogos profissionais automaticamente (BR, Lib, CdB e Clássico). Os demais são atualizados no <code>dados.json</code>.
+          Quesitos com ponto verde (<span class="auto-dot"></span>) são atualizados automaticamente via API (BR, Lib, CdB, Sula e Clássico — incluindo fases de mata-mata quando informadas pela ESPN). Os demais são atualizados no <code>dados.json</code>.
         </div>
       </div>
 
@@ -564,8 +565,8 @@
             <button type="button" class="years-toggle" id="formulaToggleBtn" aria-expanded="false">Ver fórmula do cálculo ▾</button>
             <div class="formula-box" id="formulaBox">
               <div><strong>1. Nota de cada quesito (0 a 100):</strong><br/>
-              • <strong>Maior é melhor</strong> (ex.: Brasileirão — Flu 4 × 3 Bota): soma o total (<span class="formula-code">4 + 3 = 7</span>). Flu leva <span class="formula-code">4 ÷ 7 × 100 = 57,1</span> e Bota leva <span class="formula-code">42,9</span>.<br/>
-              • <strong>Menor é melhor</strong> (ex.: Rebaixamentos — Flu 2 × 4 Bota): inverte a proporção (<span class="formula-code">1/2 = 0,50</span> e <span class="formula-code">1/4 = 0,25</span>). Flu leva <span class="formula-code">0,50 ÷ 0,75 × 100 = 66,7</span> e Bota leva <span class="formula-code">33,3</span> (quem caiu metade das vezes ganha o dobro da nota).</div>
+- <strong>Maior é melhor</strong> (ex.: Brasileirão — Flu 4 × 3 Bota): soma o total (<span class="formula-code">4 + 3 = 7</span>). Flu leva <span class="formula-code">4 ÷ 7 × 100 = 57,1</span> e Bota leva <span class="formula-code">42,9</span>.<br/>
+- <strong>Menor é melhor</strong> (ex.: Rebaixamentos — Flu 2 × 4 Bota): inverte a proporção (<span class="formula-code">1/2 = 0,50</span> e <span class="formula-code">1/4 = 0,25</span>). Flu leva <span class="formula-code">0,50 ÷ 0,75 × 100 = 66,7</span> e Bota leva <span class="formula-code">33,3</span> (quem caiu metade das vezes ganha o dobro da nota).</div>
               <div><strong>2. Nota de cada pilar:</strong> média simples das notas de todos os quesitos daquele pilar.</div>
               <div><strong>3. Índice Ponderado Final:</strong> <span class="formula-code">∑(Nota do Pilar × Peso) ÷ ∑(Pesos)</span>.<br/>
               <span id="formulaExampleLive">• <strong>Cálculo atual:</strong> carregando...</span></div>
@@ -642,8 +643,8 @@
       </div>
 
       <div class="card">
-        <h2>Últimos 5 Clássicos Vovô <span class="sub-tag">Momento recente</span></h2>
-        <p class="card-desc">Confrontos mais recentes entre Fluminense e Botafogo (2025–2026).</p>
+        <h2><span>Últimos 5 Clássicos Vovô <span class="auto-dot" title="Atualizado automaticamente via API"></span></span> <span class="sub-tag">Momento recente</span></h2>
+        <p class="card-desc" id="ultimosClassicosDesc">Confrontos mais recentes entre Fluminense e Botafogo.</p>
         <div class="recent-strip" id="ultimosClassicosBox"></div>
       </div>
 
@@ -831,7 +832,10 @@
       "cl_vit", "cl_gols", "cl_car", "cl_br", "cl_mar", "cl_eng",
       "pts_pc", "gp_pc", "pts_unif71",
       "lib_jog", "lib_vit", "lib_fora", "lib_gols",
-      "cdb_jog", "cdb_vit", "cdb_gols"
+      "lib_8", "lib_4", "lib_2", "lib_fin",
+      "cdb_jog", "cdb_vit", "cdb_gols",
+      "cdb_8", "cdb_4", "cdb_2", "cdb_fin",
+      "sula_8", "sula_4", "sula_2", "sula_fin"
     ]);
 
     const RULE_HINTS = {
@@ -1122,6 +1126,22 @@
     function renderUltimosClassicos() {
       const el = document.getElementById("ultimosClassicosBox");
       if (!el || !ULTIMOS_CLASSICOS.length) return;
+
+      const years = ULTIMOS_CLASSICOS
+        .map(j => {
+          const match = String(j.data || "").match(/(\d{4})/);
+          return match ? Number(match[1]) : null;
+        })
+        .filter(y => y !== null);
+
+      const descEl = document.getElementById("ultimosClassicosDesc");
+      if (descEl && years.length) {
+        const minY = Math.min(...years);
+        const maxY = Math.max(...years);
+        const rangeTxt = minY === maxY ? `${minY}` : `${minY}–${maxY}`;
+        descEl.textContent = `Confrontos mais recentes entre Fluminense e Botafogo (${rangeTxt}).`;
+      }
+
       el.innerHTML = ULTIMOS_CLASSICOS.map(j => {
         const tag = j.win === "flu"
           ? `<span class="tag-win tag-flu">Fluminense</span>`
